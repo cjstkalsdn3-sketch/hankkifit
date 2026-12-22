@@ -1,9 +1,14 @@
 /* 한끼핏 Pro Service Worker (Web/iOS PWA 전용) */
-const CACHE_NAME = 'hankkifit-pro-v7-cache-3';
+const CACHE_NAME = 'hankkifit-pro-v7-cache-4';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './fonts/alata.woff2',
+  './fonts/instrument-sans.woff2',
+  './fonts/red-hat-mono-500.woff2',
+  './fonts/pretendard-400.woff2',
+  './fonts/pretendard-600.woff2',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',

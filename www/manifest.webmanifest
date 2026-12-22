@@ -1,14 +1,14 @@
 {
-  "name": "한끼핏 Pro — 오프라인 맞춤 식단 코치",
-  "short_name": "한끼핏 Pro",
+  "name": "한끼핏 — 오프라인 맞춤 식단 코치",
+  "short_name": "한끼핏",
   "description": "내 기기에만 저장되는 오프라인 식단·대사·수면·영양제 플래너 (알파)",
   "lang": "ko",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F6F6F3",
-  "theme_color": "#F6F6F3",
+  "background_color": "#F8F6F4",
+  "theme_color": "#F8F6F4",
   "icons": [
     {
       "src": "./icons/icon-192.png",

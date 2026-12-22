@@ -6,6 +6,7 @@
 - `www/index.html` — 최종 통합 단일 파일 (100% 오프라인 자급형, 4단계 온보딩 · iOS Safe Area · 저장소 어댑터 · JSON 백업 · 일반인/전문가 듀얼 트랙 · 영양제 알람 포함)
 - `www/manifest.webmanifest` — PWA 매니페스트
 - `www/sw.js` — 웹/iOS PWA 전용 서비스 워커 (Capacitor 네이티브 앱 안에서는 자동 비활성화)
+- `www/fonts/` — 오프라인용 글꼴: Alata, Instrument Sans, Red Hat Mono, Pretendard (모두 SIL OFL 1.1, `LICENSES.md` 참고)
 - `www/icons/` — 앱/PWA 아이콘 (`180`, `192`, `512`, `maskable 512`)
 - `package.json`, `capacitor.config.json` — Capacitor Android 래퍼 설정
 - `android/` — Capacitor Android 프로젝트 (앱 이름·아이콘 적용 완료, `node_modules` 설치 후 빌드)
