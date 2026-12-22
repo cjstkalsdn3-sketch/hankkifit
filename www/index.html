@@ -1087,6 +1087,8 @@
       if (!raw || typeof raw !== 'object') return null;
       if (!raw.profile && !raw.settings) return null;
       const base = createDefaultState();
+      const rawLogs = Array.isArray(raw.logs) ? raw.logs : [];
+      const logs = raw.sampleLogsPurged ? rawLogs : rawLogs.filter(r => !isOldSampleLog(r));
       const merged = {
         ...base,
         ...raw,
@@ -1100,11 +1102,14 @@
         supplements: Array.isArray(raw.supplements) ? raw.supplements : base.supplements,
         shoppingChecked: raw.shoppingChecked || {},
         shoppingCustom: Array.isArray(raw.shoppingCustom) ? raw.shoppingCustom : [],
-        logs: Array.isArray(raw.logs) && raw.logs.length ? raw.logs : base.logs,
+        logs,
+        sampleLogsPurged: true,
         suppDay: raw.suppDay || localYmd(raw.updatedAt ? new Date(raw.updatedAt) : new Date()),
         onboarded: raw.onboarded !== false,
         schemaVersion: SCHEMA_VERSION
       };
+      // 가짜 기록으로 계산된 실측 TDEE가 목표 칼로리에 남지 않게 해제
+      if (logs.length !== rawLogs.length) merged.settings.adaptiveTdeeOverride = null;
       return merged;
     },
     async clearAll() {
@@ -1230,30 +1235,16 @@
     multi: { name: '종합비타민 · 미네랄', dose: '1정', time: '08:30', note: '아침 식후', boosts: { vitD: 10, vitB12: 2.4, vitC: 90, folate: 250, zinc: 8, iron: 6, magnesium: 60, calcium: 150 } }
   };
 
-  function generateSampleLogs() {
-    const logs = [];
-    const baseW = 73.6;
-    const today = new Date();
+  // 초기 알파에 들어 있던 가짜 체중 기록 18건. 새로 만들지 않고, 기존 저장분·백업에서 걸러낼 때만 사용
+  const OLD_SAMPLE_KEYS = (() => {
     const sleeps = [7.4, 7.2, 5.1, 6.8, 7.5, 7.1, 4.9, 6.6, 7.3, 7.6, 7.0, 5.4, 6.9, 7.4, 7.2, 7.0, 5.2, 7.3];
     const intakes = [2080, 2040, 2190, 2020, 1990, 2120, 2240, 2010, 1980, 2050, 2030, 2160, 2000, 1990, 2060, 2010, 2150, 2020];
-    for (let i = 17; i >= 0; i--) {
-      const d = new Date(today);
-      d.setDate(today.getDate() - i);
-      const idx = 17 - i;
-      const sleepH = sleeps[idx];
-      const sleepNoise = sleepH < 5.6 ? 0.55 : (sleepH < 6.7 ? 0.18 : -0.05);
-      const trend = baseW - idx * 0.055;
-      const w = +(trend + sleepNoise + Math.sin(idx * 1.1) * 0.12).toFixed(2);
-      logs.push({
-        date: localYmd(d),
-        weight: w,
-        kcalIn: intakes[idx],
-        sleepH,
-        sleepQ: sleepH < 5.6 ? 2 : (sleepH < 6.9 ? 3 : 4)
-      });
-    }
-    return logs;
-  }
+    return new Set(sleeps.map((sleepH, i) => {
+      const noise = sleepH < 5.6 ? 0.55 : (sleepH < 6.7 ? 0.18 : -0.05);
+      return `${+(73.6 - i * 0.055 + noise + Math.sin(i * 1.1) * 0.12).toFixed(2)}|${intakes[i]}|${sleepH}`;
+    }));
+  })();
+  const isOldSampleLog = r => OLD_SAMPLE_KEYS.has(`${r.weight}|${r.kcalIn}|${r.sleepH}`);
 
   function createDefaultState() {
     return {
@@ -1304,7 +1295,8 @@
       suppDay: localYmd(), // takenToday가 가리키는 날짜
       shoppingChecked: {},
       shoppingCustom: [],
-      logs: generateSampleLogs(),
+      logs: [],
+      sampleLogsPurged: true,
       updatedAt: new Date().toISOString()
     };
   }
@@ -1471,9 +1463,10 @@
     };
   }
 
+  const ADAPTIVE_MIN_DAYS = 10; // 실측 TDEE를 보여 주기 위한 최소 기록 일수
   function computeAdaptiveTdee(logs, eKg, priorTdee) {
-    if (!logs || logs.length < 7) {
-      return { ready: false, days: logs ? logs.length : 0, estimated: priorTdee, delta: 0, series: [], slopePerDay: 0, sleepNoiseDays: 0 };
+    if (!logs || !logs.length) {
+      return { ready: false, days: 0, estimated: priorTdee, delta: 0, series: [], slopePerWeek: 0, sleepNoiseDays: 0 };
     }
     const sorted = [...logs].sort((a, b) => a.date.localeCompare(b.date));
     const alpha = 0.25;
@@ -1491,8 +1484,11 @@
     const recent = series.slice(-14);
     const n = recent.length;
     let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0, sumIn = 0;
-    recent.forEach((r, i) => {
-      sumX += i; sumY += r.ewma; sumXY += i * r.ewma; sumXX += i * i; sumIn += r.kcalIn;
+    // 기록을 거른 날이 있어도 하루당 기울기가 맞도록 순번이 아닌 실제 날짜 간격 사용
+    const t0 = Date.parse(recent[0].date);
+    recent.forEach(r => {
+      const x = Math.round((Date.parse(r.date) - t0) / 86400000);
+      sumX += x; sumY += r.ewma; sumXY += x * r.ewma; sumXX += x * x; sumIn += r.kcalIn;
     });
     const denom = n * sumXX - sumX * sumX || 1;
     const slopePerDay = (n * sumXY - sumX * sumY) / denom;
@@ -1500,9 +1496,10 @@
     const rawEst = avgIn - slopePerDay * eKg;
     // Prior와 가중 블렌딩해 극단적 튀는 현상 억제
     const blendW = clamp(n / 21, 0.35, 0.8);
-    const estimated = Math.round(rawEst * blendW + priorTdee * (1 - blendW));
+    const ready = n >= ADAPTIVE_MIN_DAYS;
+    const estimated = ready ? Math.round(rawEst * blendW + priorTdee * (1 - blendW)) : priorTdee;
     return {
-      ready: n >= 10,
+      ready,
       days: series.length,
       avgIn: Math.round(avgIn),
       slopePerWeek: +(slopePerDay * 7).toFixed(2),
@@ -2141,7 +2138,7 @@
                   <span class="badge badge-neutral">직접 입력→자동 보정</span>
                 </div>
               </div>
-              <div class="muted" style="font-size:12.5px;line-height:1.5;">사용 중인 공식·동적 에너지 밀도·수면 분배 보정·18일 적응형 추세를 모두 공개하고, 식단을 직접 입력하면 남은 끼니를 자동으로 재계산합니다.</div>
+              <div class="muted" style="font-size:12.5px;line-height:1.5;">사용 중인 공식·동적 에너지 밀도·수면 분배 보정·내 기록 기반 적응형 추세를 모두 공개하고, 식단을 직접 입력하면 남은 끼니를 자동으로 재계산합니다.</div>
             </button>
           </div>
           <div class="row-between" style="margin-top:6px;">
@@ -2732,16 +2729,16 @@
     const last = state.logs[state.logs.length - 1] || { weight: state.profile.weightKg, kcalIn: meta.targetKcal, sleepH: state.profile.sleepHours };
     return `
       <section class="grid-3">
-        <div class="card card-tight k-metric"><span class="k-label">추세 기반 실측 TDEE</span><span class="k-val mono" style="color:var(--indigo);">${ad.estimated.toLocaleString()} kcal</span><span class="subtle" style="font-size:11px;">초기 추정 대비 ${ad.delta >= 0 ? '+' : ''}${ad.delta} kcal</span></div>
-        <div class="card card-tight k-metric"><span class="k-label">최근 14일 체중 기울기</span><span class="k-val mono">${ad.slopePerWeek > 0 ? '+' : ''}${ad.slopePerWeek || 0} kg/주</span><span class="subtle" style="font-size:11px;">평균 섭취 ${ad.avgIn || meta.targetKcal} kcal/일</span></div>
+        <div class="card card-tight k-metric"><span class="k-label">추세 기반 실측 TDEE</span><span class="k-val mono" style="color:var(--indigo);">${ad.ready ? ad.estimated.toLocaleString() + ' kcal' : '기록 수집 중'}</span><span class="subtle" style="font-size:11px;">${ad.ready ? `초기 추정 대비 ${ad.delta >= 0 ? '+' : ''}${ad.delta} kcal` : `${ad.days} / ${ADAPTIVE_MIN_DAYS}일 · 그전까지 초기 추정 ${meta.staticTdee.toLocaleString()} kcal 사용`}</span></div>
+        <div class="card card-tight k-metric"><span class="k-label">최근 ${ad.ready ? Math.min(14, ad.days) : 14}회 체중 기울기</span><span class="k-val mono">${ad.ready ? `${ad.slopePerWeek > 0 ? '+' : ''}${ad.slopePerWeek || 0} kg/주` : '–'}</span><span class="subtle" style="font-size:11px;">${ad.days ? `평균 섭취 ${ad.avgIn.toLocaleString()} kcal/일` : '아직 기록이 없어요'}</span></div>
         <div class="card card-tight k-metric"><span class="k-label">수면 노이즈 감지</span><span class="k-val mono" style="color:${ad.sleepNoiseDays ? 'var(--amber)' : 'var(--teal)'};">${ad.sleepNoiseDays || 0}일</span><span class="subtle" style="font-size:11px;">5.8h 미만 수분정체 가중치 감쇠</span></div>
       </section>
       <section class="card">
         <div class="card-head">
-          <div><h3 class="card-title">EWMA 추세 체중 & 수면 노이즈 (최근 ${ad.days}일)</h3><p class="card-sub">보라선: 수면 감쇠 이동평균 · 노란 점: 수면 부족일</p></div>
+          <div><h3 class="card-title">EWMA 추세 체중 & 수면 노이즈 (${ad.days}일 기록)</h3><p class="card-sub">보라선: 수면 감쇠 이동평균 · 노란 점: 수면 부족일</p></div>
           <div class="row wrap">
             ${state.settings.adaptiveTdeeOverride ? `<button class="btn btn-sm" onclick="applyAdaptiveTdee(null)">고정 해제</button>` : ''}
-            <button class="btn btn-sm btn-indigo" onclick="applyAdaptiveTdee(${ad.estimated})">실측 TDEE 적용</button>
+            ${ad.ready ? `<button class="btn btn-sm btn-indigo" onclick="applyAdaptiveTdee(${ad.estimated})">실측 TDEE 적용</button>` : ''}
           </div>
         </div>
         ${svgAdaptiveChart(ad.series)}
@@ -2754,7 +2751,7 @@
           <div class="field"><label>수면 (시간)</label><input id="log-s" class="input tabular" type="number" step="0.1" value="${last.sleepH}" /></div>
           <div class="field"><label>&nbsp;</label><button class="btn btn-primary" style="height:36px;" onclick="addDailyLog()">기록 저장</button></div>
         </div>
-        <div class="table-wrap" style="margin-top:12px;">
+        ${ad.series.length ? `<div class="table-wrap" style="margin-top:12px;">
           <table class="clean-table">
             <thead><tr><th>날짜</th><th>체중(kg)</th><th>EWMA</th><th>섭취(kcal)</th><th>수면(h)</th><th>상태</th></tr></thead>
             <tbody>
@@ -2765,7 +2762,7 @@
               </tr>`).join('')}
             </tbody>
           </table>
-        </div>
+        </div>` : ''}
       </section>`;
   }
 

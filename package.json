@@ -1,6 +1,6 @@
 {
   "name": "hankkifit-alpha",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "private": true,
   "description": "한끼핏 Pro 오프라인 알파 (Android Capacitor APK + iOS PWA)",
   "scripts": {
