@@ -1017,7 +1017,7 @@
         data: obj
       };
       const jsonStr = JSON.stringify(payload, null, 2);
-      const stamp = new Date().toISOString().slice(0, 10);
+      const stamp = localYmd();
       const fileName = `hankkifit-backup-${stamp}.json`;
       const plugins = getCapPlugins();
 
@@ -1043,7 +1043,9 @@
           });
           return { method: 'capacitor-share', fileName };
         } catch (e) {
-          console.warn('Native share canceled/failed, falling back:', e);
+          // Android WebView는 Blob 다운로드를 처리하지 못하므로 웹 폴백으로 넘기지 않음
+          if (/cancel/i.test((e && e.message) || '')) return { method: 'canceled', fileName };
+          throw e;
         }
       }
 
@@ -1095,10 +1097,11 @@
         lockedMeals: raw.lockedMeals || {},
         portions: raw.portions || {},
         customMealsToday: Array.isArray(raw.customMealsToday) ? raw.customMealsToday : [],
-        supplements: Array.isArray(raw.supplements) && raw.supplements.length ? raw.supplements : base.supplements,
+        supplements: Array.isArray(raw.supplements) ? raw.supplements : base.supplements,
         shoppingChecked: raw.shoppingChecked || {},
         shoppingCustom: Array.isArray(raw.shoppingCustom) ? raw.shoppingCustom : [],
         logs: Array.isArray(raw.logs) && raw.logs.length ? raw.logs : base.logs,
+        suppDay: raw.suppDay || localYmd(raw.updatedAt ? new Date(raw.updatedAt) : new Date()),
         onboarded: raw.onboarded !== false,
         schemaVersion: SCHEMA_VERSION
       };
@@ -1110,7 +1113,7 @@
         try { await plugins.Filesystem.deleteFile({ path: NATIVE_FILE, directory: 'DATA' }); } catch {}
       }
       try { await idbDel(STATE_KEY); } catch {}
-      try { localStorage.removeItem(STATE_KEY); } catch {}
+      try { [STATE_KEY, 'hankkifit_pro_v6', 'hankkifit_pro_v5'].forEach(k => localStorage.removeItem(k)); } catch {}
     }
   };
   window.HankkiFitStorage = StorageAdapter;
@@ -1242,7 +1245,7 @@
       const trend = baseW - idx * 0.055;
       const w = +(trend + sleepNoise + Math.sin(idx * 1.1) * 0.12).toFixed(2);
       logs.push({
-        date: d.toISOString().slice(0, 10),
+        date: localYmd(d),
         weight: w,
         kcalIn: intakes[idx],
         sleepH,
@@ -1298,6 +1301,7 @@
       portions: {}, // slot -> multiplier (0.7..1.4)
       customMealsToday: [],
       supplements: DEFAULT_SUPPLEMENTS.map(s => ({ ...s, boosts: { ...s.boosts }, days: [...s.days] })),
+      suppDay: localYmd(), // takenToday가 가리키는 날짜
       shoppingChecked: {},
       shoppingCustom: [],
       logs: generateSampleLogs(),
@@ -1316,6 +1320,10 @@
   /* =====================================================================
    * 3. METABOLIC, SLEEP, PARTITIONING, DYNAMIC E_kg & ADAPTIVE ENGINE
    * ===================================================================== */
+  // 기기 현지 날짜(YYYY-MM-DD). toISOString()은 UTC라 한국 오전 9시 이전이 전날로 기록됨
+  function localYmd(d = new Date()) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
   function computeSleepMetrics(p) {
@@ -1326,7 +1334,7 @@
     const qScore = [25, 45, 68, 86, 100][clamp((p.sleepQuality || 3) - 1, 0, 4)];
     const score = Math.round(hScore * 0.58 + qScore * 0.42);
     const tier = score >= 80 ? 'good' : (score >= 60 ? 'fair' : 'poor');
-    const tierLabel = score >= 80 ? '회복 양호' : (score >= 60 ? '수면 보통' : '수면 부족');
+    const tierLabel = score >= 80 ? '회복 양호' : (score >= 60 ? '보통' : '부족');
     // 수면 부족 시 체중 감량 중 FFM 손실 비중 증가 + 무의식 NEAT 소폭 하락 반영
     const ffmPenalty = score >= 80 ? 0 : (score >= 60 ? 0.04 : 0.11);
     const neatFactor = score >= 80 ? 1.0 : (score >= 60 ? 0.96 : 0.90);
@@ -1889,7 +1897,9 @@
     } catch {}
   }
 
-  function exportSupplementICS() {
+  const icsText = t => String(t ?? '').replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\r?\n/g, '\\n');
+
+  async function exportSupplementICS() {
     const active = state.supplements.filter(s => s.enabled);
     if (!active.length) return toast('활성화된 영양제가 없어요.');
     const now = new Date();
@@ -1905,28 +1915,38 @@
     active.forEach(s => {
       const [hh, mm] = (s.time || '08:30').split(':').map(Number);
       const start = `${ymd(now)}T${pad(hh)}${pad(mm)}00`;
-      const endMin = mm + 10;
-      const endH = hh + Math.floor(endMin / 60);
-      const end = `${ymd(now)}T${pad(endH % 24)}${pad(endMin % 60)}00`;
       lines.push(
         'BEGIN:VEVENT',
-        `UID:${s.id}-${ymd(now)}@hankkifit.alpha`,
+        `UID:${s.id}@hankkifit.alpha`,
         `DTSTAMP:${ymd(now)}T000000Z`,
         `DTSTART:${start}`,
-        `DTEND:${end}`,
+        'DURATION:PT10M',
         `RRULE:FREQ=DAILY`,
-        `SUMMARY:💊 ${s.name} (${s.dose})`,
-        `DESCRIPTION:${s.note || '한끼핏 영양제 복용 알람'}`,
+        `SUMMARY:💊 ${icsText(`${s.name} (${s.dose})`)}`,
+        `DESCRIPTION:${icsText(s.note || '한끼핏 영양제 복용 알람')}`,
         'BEGIN:VALARM',
         'TRIGGER:PT0M',
         'ACTION:DISPLAY',
-        `DESCRIPTION:${s.name} 복용 시간입니다`,
+        `DESCRIPTION:${icsText(s.name)} 복용 시간입니다`,
         'END:VALARM',
         'END:VEVENT'
       );
     });
     lines.push('END:VCALENDAR');
-    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const icsStr = lines.join('\r\n') + '\r\n';
+    const plugins = getCapPlugins();
+    if (isCapacitorNative() && plugins.Filesystem && plugins.Share) {
+      try {
+        const path = 'hankkifit-supplements.ics';
+        await plugins.Filesystem.writeFile({ path, directory: 'CACHE', data: icsStr, encoding: 'utf8', recursive: true });
+        const { uri } = await plugins.Filesystem.getUri({ path, directory: 'CACHE' });
+        await plugins.Share.share({ title: '한끼핏 영양제 알람', url: uri, dialogTitle: '캘린더 앱으로 열거나 저장' });
+      } catch (e) {
+        if (!/cancel/i.test((e && e.message) || '')) toast('캘린더 파일을 내보내지 못했어요.');
+      }
+      return;
+    }
+    const blob = new Blob([icsStr], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -1938,9 +1958,19 @@
     toast('캘린더(.ics) 알람 파일을 저장했어요. 열어서 추가하세요!');
   }
 
+  // 날짜가 바뀌면 복용 체크를 해제해 다음 날 알람이 다시 울리게 함
+  function rolloverSupplements() {
+    const today = localYmd();
+    if (state.suppDay === today) return false;
+    state.supplements.forEach(s => { s.takenToday = false; });
+    state.suppDay = today;
+    return true;
+  }
+
   function startAlarmWatcher() {
     setInterval(() => {
       if (!state.onboarded) return;
+      if (rolloverSupplements()) saveAndRender();
       const now = new Date();
       const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
       const day = now.getDay();
@@ -1979,6 +2009,8 @@
     document.documentElement.setAttribute('data-theme', state.theme || 'light');
     const metaTheme = document.getElementById('meta-theme-color');
     if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#101316' : '#F6F6F3');
+    const bars = isCapacitorNative() && getCapPlugins().SystemBars;
+    if (bars && bars.setStyle) Promise.resolve(bars.setStyle({ style: state.theme === 'dark' ? 'DARK' : 'LIGHT' })).catch(() => {});
     const btn = document.getElementById('theme-btn');
     if (btn) btn.innerHTML = state.theme === 'dark' ? ICONS.sun : ICONS.moon;
   }
@@ -2771,6 +2803,7 @@
               </div>
             </div>
             <div class="row" style="gap:4px;">
+              <button class="btn btn-sm btn-ghost" onclick="openEditSupplement('${s.id}')">수정</button>
               <button class="btn btn-sm btn-ghost" onclick="toggleSuppEnabled('${s.id}')">${s.enabled ? '끄기' : '켜기'}</button>
               <button class="btn btn-sm btn-ghost" style="color:var(--terra);" onclick="deleteSupplement('${s.id}')">삭제</button>
             </div>
@@ -2884,7 +2917,14 @@
       toast('테스트: 너무 적게 먹은 상태를 시뮬레이션했어요.');
     } else if (type === 'micro') {
       slots.forEach((sl, i) => { state.mealChecks[sl] = i === 0 ? 'full' : 'skip'; });
-      state.customMealsToday.push({ id: 'demo_micro', name: '흰빵 + 설탕커피', kcal: 820, c: 120, p: 14, f: 30 });
+      // 열량·단백질은 목표만큼 채우고 미량영양소만 비워, '너무 적게'가 아닌 비타민 부족 상태를 재현
+      const meta = computeMetabolism(state);
+      const first = MEAL_MAP[state.plan.slots[slots[0]]];
+      const mult = state.portions[slots[0]] || 1;
+      const kcal = Math.max(820, Math.round(meta.targetKcal - first.kcal * mult));
+      const p = Math.max(14, Math.round(meta.targetP * 0.85 - first.p * mult));
+      const rest = Math.max(0, kcal - p * 4);
+      state.customMealsToday.push({ id: 'demo_micro', name: '흰빵 + 설탕커피 + 단백질 음료', kcal, c: Math.round(rest * 0.64 / 4), p, f: Math.round(rest * 0.36 / 9) });
       toast('테스트: 칼로리는 높은데 비타민·미네랄이 빈 상태예요.');
     }
     saveAndRender();
@@ -2941,7 +2981,7 @@
     const k = +document.getElementById('log-k').value;
     const s = +document.getElementById('log-s').value;
     if (!w || !k) return toast('체중과 섭취 칼로리를 입력해 주세요.');
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localYmd();
     const idx = state.logs.findIndex(x => x.date === today);
     const entry = { date: today, weight: w, kcalIn: k, sleepH: s || 7, sleepQ: s < 5.8 ? 2 : 4 };
     if (idx >= 0) state.logs[idx] = entry; else state.logs.push(entry);
@@ -2958,6 +2998,40 @@
     const s = state.supplements.find(x => x.id === id);
     if (s) s.enabled = !s.enabled;
     saveAndRender();
+  };
+  window.openEditSupplement = function (id) {
+    const s = state.supplements.find(x => x.id === id);
+    if (!s) return;
+    const boosts = MICROS.filter(m => (s.boosts || {})[m.key] !== undefined);
+    showModal(`
+      <div class="row-between"><h3 style="margin:0;">영양제 알람 수정</h3><button class="btn btn-sm btn-ghost" onclick="closeModal()">닫기</button></div>
+      <div class="field"><label>영양제명</label><input id="se-name" class="input" value="${esc(s.name)}" /></div>
+      <div class="grid-2">
+        <div class="field"><label>용량</label><input id="se-dose" class="input" value="${esc(s.dose)}" /></div>
+        <div class="field"><label>알람 시간</label><input id="se-time" class="input mono" type="time" value="${esc(s.time)}" /></div>
+      </div>
+      <div class="field"><label>복용 메모</label><input id="se-note" class="input" value="${esc(s.note)}" /></div>
+      ${boosts.length ? `<div class="grid-2">${boosts.map(m => `<div class="field"><label>${m.label} 함량 (${m.unit})</label><input id="se-b-${m.key}" class="input tabular" type="number" min="0" step="any" value="${s.boosts[m.key]}" /></div>`).join('')}</div>
+      <div class="subtle" style="font-size:11.5px;">용량을 바꿨다면 함량도 맞춰 주세요. 영양 충족률 계산에 쓰여요.</div>` : ''}
+      <button class="btn btn-primary btn-lg" onclick="saveSupplementEdit('${esc(s.id)}')">저장</button>`);
+  };
+  window.saveSupplementEdit = function (id) {
+    const s = state.supplements.find(x => x.id === id);
+    if (!s) return;
+    const val = k => (document.getElementById('se-' + k).value || '').trim();
+    if (!val('name')) return toast('영양제 이름을 입력해 주세요.');
+    s.name = val('name');
+    s.dose = val('dose') || '1정';
+    s.note = val('note');
+    const time = val('time') || s.time;
+    if (time !== s.time) { s.time = time; delete snoozedUntil[id]; }
+    Object.keys(s.boosts || {}).forEach(k => {
+      const el = document.getElementById('se-b-' + k);
+      if (el) s.boosts[k] = Math.max(0, +el.value || 0);
+    });
+    closeModal();
+    saveAndRender();
+    toast(`${s.name} 알람을 수정했어요.`);
   };
   window.deleteSupplement = function (id) {
     state.supplements = state.supplements.filter(x => x.id !== id);
@@ -3072,6 +3146,7 @@
     try {
       const restored = await StorageAdapter.importBackupFile(file);
       state = restored;
+      rolloverSupplements();
       state.onboarded = true;
       await StorageAdapter.saveState(state);
       closeModal();
@@ -3092,14 +3167,16 @@
     if (!('serviceWorker' in navigator)) return;
     const proto = location.protocol;
     if (proto !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
+    // init()은 저장소를 비동기로 읽은 뒤 여기 도달하므로 load 이벤트가 이미 지났을 수 있음
+    const register = () => navigator.serviceWorker.register('./sw.js').catch(e => console.warn('SW register failed:', e));
+    if (document.readyState === 'complete') register();
+    else window.addEventListener('load', register, { once: true });
   }
 
   async function init() {
     const loaded = await StorageAdapter.loadState();
     if (loaded) state = loaded;
+    if (rolloverSupplements()) StorageAdapter.saveState(state);
     applyTheme();
     ensurePlanSlots();
     if (!state.onboarded) {

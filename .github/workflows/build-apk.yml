@@ -6,9 +6,14 @@ on:
     branches: [ main, master ]
     paths:
       - 'www/**'
+      - 'android/**'
       - 'capacitor.config.json'
       - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: read
 
 jobs:
   build-android-apk:
@@ -17,13 +22,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Capacitor CLI 9는 Node 24 이상에서만 실행됨
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
+          cache: 'npm'
 
-      - name: Install npm dependencies
-        run: npm install --no-audit --no-fund
+      - name: Install npm dependencies (lockfile 고정)
+        run: npm ci --no-audit --no-fund
 
       - name: Ensure Android platform exists and sync web assets
         run: |
@@ -32,17 +39,14 @@ jobs:
           fi
           npx cap sync android
 
+      # cap sync가 생성하는 파일의 Java 버전을 그대로 사용 (Capacitor 9 = 21)
       - name: Detect required JDK version from Gradle config
         id: jdk
         run: |
-          # Capacitor 7/8 계열은 보통 JDK 21, Capacitor 6 계열은 JDK 17 사용
-          if grep -rnq "VERSION_21\|JavaVersion.VERSION_21\|jvmTarget = '21'" android/ node_modules/@capacitor/android/ 2>/dev/null; then
-            echo "version=21" >> "$GITHUB_OUTPUT"
-            echo "Detected JDK 21"
-          else
-            echo "version=17" >> "$GITHUB_OUTPUT"
-            echo "Defaulting to JDK 17"
-          fi
+          V=$(sed -nE 's/.*sourceCompatibility JavaVersion\.VERSION_([0-9]+).*/\1/p' android/app/capacitor.build.gradle | head -1)
+          test -n "$V" || { echo "::error::JDK 버전을 감지하지 못했습니다"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "Detected JDK $V"
 
       - name: Setup Java JDK
         uses: actions/setup-java@v4
@@ -59,14 +63,16 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Rename APK for easy download
+      - name: Rename APK and report size / SHA-256
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk ./hankkifit-alpha-debug.apk
-          ls -lh ./hankkifit-alpha-debug.apk
+          ls -l ./hankkifit-alpha-debug.apk | tee -a "$GITHUB_STEP_SUMMARY"
+          sha256sum ./hankkifit-alpha-debug.apk | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: hankkifit-alpha-debug-apk
           path: hankkifit-alpha-debug.apk
+          if-no-files-found: error
           retention-days: 30

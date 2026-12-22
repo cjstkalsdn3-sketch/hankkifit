@@ -1,5 +1,5 @@
 /* 한끼핏 Pro Service Worker (Web/iOS PWA 전용) */
-const CACHE_NAME = 'hankkifit-pro-v7-cache-1';
+const CACHE_NAME = 'hankkifit-pro-v7-cache-2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -37,8 +37,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          // 오류 페이지가 오프라인용 앱 화면을 덮어쓰지 않도록 정상 응답만 저장
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          }
           return res;
         })
         .catch(() => caches.match('./index.html'))
