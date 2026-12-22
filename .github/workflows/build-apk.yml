@@ -56,6 +56,10 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # 기본값에 포함된 구형 'tools' 패키지는 SDK 저장소에서 삭제되어 설치가 실패함.
+          # platform / build-tools는 Gradle이 필요한 버전을 자동으로 받음
+          packages: 'platform-tools'
 
       - name: Make gradlew executable and build Debug APK
         working-directory: android
