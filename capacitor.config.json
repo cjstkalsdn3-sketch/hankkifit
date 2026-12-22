@@ -1,0 +1,14 @@
+{
+  "appId": "com.hankkifit.alpha",
+  "appName": "한끼핏",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

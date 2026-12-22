@@ -1,0 +1,3162 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="한끼핏 Pro" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" id="meta-theme-color" content="#F6F6F3" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <title>한끼핏 Pro — 오프라인 맞춤 식단 코치</title>
+  <style>
+    /* ========= Refined Edition Design Tokens (100% Offline Self-Contained) ========= */
+    :root {
+      --bg: #F6F6F3;
+      --bg-elev: #FFFFFF;
+      --bg-soft: #EFEFE9;
+      --bg-subtle: #F9F9F6;
+      --border: #E5E4DE;
+      --border-strong: #D4D2C9;
+      --text: #1C1F23;
+      --text-2: #525860;
+      --text-3: #7A8088;
+      --teal: #2F6F62;
+      --teal-soft: rgba(47, 111, 98, 0.11);
+      --indigo: #4F5D95;
+      --indigo-soft: rgba(79, 93, 149, 0.12);
+      --amber: #B87A24;
+      --amber-soft: rgba(184, 122, 36, 0.13);
+      --terra: #B85245;
+      --terra-soft: rgba(184, 82, 69, 0.11);
+      --shadow-sm: 0 1px 2px rgba(20, 24, 28, 0.04);
+      --shadow-md: 0 8px 24px rgba(20, 24, 28, 0.07);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-r: env(safe-area-inset-right, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-l: env(safe-area-inset-left, 0px);
+      --sidebar-w: 240px;
+      --header-h: 58px;
+      --dock-h: 62px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #101316;
+      --bg-elev: #171B20;
+      --bg-soft: #1E242B;
+      --bg-subtle: #14181C;
+      --border: #262B31;
+      --border-strong: #353C45;
+      --text: #EAECEF;
+      --text-2: #A6B0BC;
+      --text-3: #7B8694;
+      --teal: #57A695;
+      --teal-soft: rgba(87, 166, 149, 0.16);
+      --indigo: #7F8FD1;
+      --indigo-soft: rgba(127, 143, 209, 0.16);
+      --amber: #DF9E46;
+      --amber-soft: rgba(223, 158, 70, 0.16);
+      --terra: #E0786B;
+      --terra-soft: rgba(224, 120, 107, 0.16);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .muted { color: var(--text-2); }
+    .subtle { color: var(--text-3); }
+    .hidden { display: none !important; }
+
+    /* ========= Buttons & Inputs ========= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+    .btn:hover { background: var(--bg-soft); border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.06); background: var(--teal); border-color: var(--teal); }
+    .btn-indigo {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #fff;
+    }
+    .btn-danger {
+      background: var(--terra-soft);
+      border-color: rgba(184, 82, 69, 0.35);
+      color: var(--terra);
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-2);
+    }
+    .btn-ghost:hover { background: var(--bg-soft); color: var(--text); border-color: transparent; }
+    .btn-sm { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+    .btn-lg { padding: 12px 20px; font-size: 15px; border-radius: 12px; font-weight: 600; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; border-radius: 10px; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12.5px; font-weight: 500; color: var(--text-2); }
+    .input, .select {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input:focus, .select:focus { border-color: var(--teal); }
+
+    /* Filled-track Range Slider */
+    input[type="range"].slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: linear-gradient(to right, var(--teal) 0%, var(--teal) var(--pct, 50%), var(--border) var(--pct, 50%), var(--border) 100%);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--bg-elev);
+      border: 2px solid var(--teal);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+    }
+    input[type="range"].slider.amber {
+      background: linear-gradient(to right, var(--amber) 0%, var(--amber) var(--pct, 50%), var(--border) var(--pct, 50%), var(--border) 100%);
+    }
+    input[type="range"].slider.amber::-webkit-slider-thumb { border-color: var(--amber); }
+    input[type="range"].slider.indigo {
+      background: linear-gradient(to right, var(--indigo) 0%, var(--indigo) var(--pct, 50%), var(--border) var(--pct, 50%), var(--border) 100%);
+    }
+    input[type="range"].slider.indigo::-webkit-slider-thumb { border-color: var(--indigo); }
+
+    /* Sliding Pill Switch */
+    .pill-switch {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 3px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      user-select: none;
+    }
+    .pill-switch .pill-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      height: calc(100% - 6px);
+      background: var(--bg-elev);
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .pill-switch[data-active="1"] .pill-thumb { transform: translateX(100%); }
+    .pill-switch button {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.18s;
+    }
+    .pill-switch[data-active="0"] button:first-of-type,
+    .pill-switch[data-active="1"] button:last-of-type { color: var(--text); }
+
+    /* Badges & Chips */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-teal { background: var(--teal-soft); color: var(--teal); }
+    .badge-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-terra { background: var(--terra-soft); color: var(--terra); }
+    .badge-neutral { background: var(--bg-soft); color: var(--text-2); }
+
+    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-2);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip.active {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    /* ========= Cards & Layout ========= */
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-tight { padding: 12px 14px; }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+    .card-sub { font-size: 12px; color: var(--text-3); margin: 2px 0 0; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wrap { flex-wrap: wrap; }
+
+    /* ========= Fullscreen 4-Step Onboarding ========= */
+    .onboarding {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      padding: calc(var(--safe-t) + 12px) calc(var(--safe-r) + 16px) calc(var(--safe-b) + 16px) calc(var(--safe-l) + 16px);
+      overflow-y: auto;
+      opacity: 1;
+      transition: opacity 0.3s ease;
+    }
+    .onboarding.fade-out { opacity: 0; pointer-events: none; }
+    .ob-shell {
+      width: 100%;
+      max-width: 780px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .ob-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ob-dots { display: flex; gap: 6px; align-items: center; }
+    .ob-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      transition: all 0.25s ease;
+    }
+    .ob-dot.active { width: 24px; background: var(--teal); }
+    .ob-dot.done { background: var(--teal-soft); border: 1px solid var(--teal); }
+
+    .ob-logo-mark {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: var(--teal);
+      display: grid;
+      place-items: center;
+      color: #F6F6F3;
+      box-shadow: var(--shadow-md);
+    }
+    .ob-hero-title {
+      font-size: clamp(26px, 5vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.22;
+      margin: 0;
+    }
+    .ob-hero-desc {
+      font-size: 15px;
+      color: var(--text-2);
+      margin: 0;
+      max-width: 520px;
+      line-height: 1.6;
+    }
+    .ob-mode-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--border);
+      background: var(--bg-elev);
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+      text-align: left;
+    }
+    .ob-mode-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .ob-mode-card.selected { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-soft); }
+    .ob-mode-card.pro.selected { border-color: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-soft); }
+    .ob-mini-preview {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ob-step-panel {
+      animation: slideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .build-stage {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-3);
+      transition: all 0.28s;
+    }
+    .build-stage.active { border-color: var(--teal); color: var(--text); background: var(--teal-soft); }
+    .build-stage.done { border-color: var(--border); color: var(--teal); }
+    .build-progress-track {
+      height: 6px;
+      border-radius: 99px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .build-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--teal);
+      border-radius: 99px;
+      transition: width 0.38s ease;
+    }
+
+    /* ========= App Shell ========= */
+    .app-shell {
+      display: flex;
+      min-height: 100dvh;
+      width: 100%;
+    }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      padding: calc(var(--safe-t) + 14px) 12px calc(var(--safe-b) + 14px) calc(var(--safe-l) + 12px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 40;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px;
+    }
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--teal);
+      color: #F6F6F3;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 3px; flex: 1; overflow-y: auto; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-item:hover { background: var(--bg-soft); color: var(--text); }
+    .nav-item.active { background: var(--teal-soft); color: var(--teal); font-weight: 650; }
+    .sidebar-foot {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: calc(var(--header-h) + var(--safe-t));
+      padding: var(--safe-t) calc(var(--safe-r) + 18px) 0 18px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .content {
+      padding: 18px calc(var(--safe-r) + 18px) calc(var(--safe-b) + 32px) 18px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Mobile Drawer & Bottom Dock */
+    .mobile-menu-btn { display: none; }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.36);
+      z-index: 60;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .bottom-dock {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      height: calc(var(--dock-h) + var(--safe-b));
+      padding: 6px calc(var(--safe-r) + 6px) calc(var(--safe-b) + 4px) calc(var(--safe-l) + 6px);
+      background: color-mix(in srgb, var(--bg-elev) 92%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      justify-content: space-around;
+      align-items: center;
+    }
+    .dock-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: none;
+      background: transparent;
+      color: var(--text-3);
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 4px 6px;
+      min-width: 52px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .dock-btn.active { color: var(--teal); font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(-105%);
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        z-index: 70;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-left: 0; }
+      .mobile-menu-btn { display: inline-flex; }
+      .bottom-dock { display: flex; }
+      .content {
+        padding: 14px calc(var(--safe-r) + 14px) calc(var(--dock-h) + var(--safe-b) + 22px) calc(var(--safe-l) + 14px);
+      }
+      .topbar { padding: var(--safe-t) calc(var(--safe-r) + 12px) 0 calc(var(--safe-l) + 12px); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hide-mobile { display: none !important; }
+    }
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* ========= Hero Rings Banner ========= */
+    .hero-banner {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 18px 20px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      box-shadow: var(--shadow-sm);
+    }
+    @media (max-width: 720px) {
+      .hero-banner { grid-template-columns: 1fr; }
+    }
+    .rings-row { display: flex; align-items: center; gap: 18px; justify-content: center; flex-wrap: wrap; }
+    .ring-box { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 92px; }
+    .ring-svg { width: 78px; height: 78px; }
+    .ring-track { fill: none; stroke: var(--border); stroke-width: 6.5; }
+    .ring-val { fill: none; stroke-width: 6.5; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
+
+    /* ========= Meal Card & Macro Ribbon ========= */
+    .meal-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s;
+    }
+    .meal-card.eaten-full { border-color: var(--teal); background: color-mix(in srgb, var(--teal-soft) 35%, var(--bg-elev)); }
+    .meal-card.eaten-half { border-color: var(--amber); }
+    .meal-card.eaten-skip { opacity: 0.68; }
+    .meal-tile {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .macro-ribbon {
+      height: 4px;
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+      background: var(--bg-soft);
+      width: 100%;
+    }
+    .macro-seg-c { background: var(--amber); height: 100%; }
+    .macro-seg-p { background: var(--teal); height: 100%; }
+    .macro-seg-f { background: var(--indigo); height: 100%; }
+
+    /* Alert Cards */
+    .alert-box {
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .alert-ok { background: var(--teal-soft); border-color: rgba(47, 111, 98, 0.3); }
+    .alert-warn { background: var(--amber-soft); border-color: rgba(184, 122, 36, 0.35); }
+    .alert-danger { background: var(--terra-soft); border-color: rgba(184, 82, 69, 0.38); }
+    .alert-box ul { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+
+    /* Micro Rings Grid */
+    .micro-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+    .micro-cell {
+      padding: 11px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+    }
+    .bar-row { display: grid; grid-template-columns: 98px 1fr 56px; align-items: center; gap: 10px; font-size: 12.5px; }
+    .bar-track { height: 9px; border-radius: 99px; background: var(--bg-soft); overflow: hidden; display: flex; }
+    .bar-fill-food { background: var(--teal); height: 100%; transition: width 0.35s ease; }
+    .bar-fill-supp { background: var(--indigo); height: 100%; transition: width 0.35s ease; }
+
+    /* Supplement Row */
+    .supp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+    }
+    .supp-row.taken { background: color-mix(in srgb, var(--teal-soft) 45%, var(--bg-elev)); border-color: rgba(47, 111, 98, 0.35); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table.clean-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.clean-table th, table.clean-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    table.clean-table th { color: var(--text-3); font-weight: 600; font-size: 11.5px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 18, 22, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--safe-t) + 16px) calc(var(--safe-r) + 14px) calc(var(--safe-b) + 16px) calc(var(--safe-l) + 14px);
+    }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--dock-h) + var(--safe-b) + 14px);
+      transform: translateX(-50%);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+    @media (min-width: 901px) {
+      .toast-wrap { bottom: 22px; }
+    }
+    .toast {
+      background: #1C1F23;
+      color: #F6F6F3;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      animation: toastUp 0.2s ease;
+    }
+    html[data-theme="dark"] .toast { background: #EAECEF; color: #101316; }
+    @keyframes toastUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Checkboxes */
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      cursor: pointer;
+    }
+    .check-item.checked span.item-name { text-decoration: line-through; color: var(--text-3); }
+    .svg-chart-wrap { width: 100%; overflow-x: auto; }
+    .svg-chart-wrap svg { width: 100%; height: auto; display: block; }
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-subtle);
+    }
+    .stepper button {
+      border: none;
+      background: transparent;
+      padding: 3px 9px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text-2);
+    }
+    .stepper button:hover { background: var(--bg-soft); color: var(--text); }
+    .stepper span { padding: 0 6px; font-size: 12px; font-weight: 600; }
+
+    .divider { height: 1px; background: var(--border); width: 100%; margin: 2px 0; }
+    .k-metric { display: flex; flex-direction: column; gap: 2px; }
+    .k-val { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .k-label { font-size: 11.5px; color: var(--text-3); font-weight: 500; }
+    .ios-hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px dashed var(--border-strong);
+      background: var(--bg-subtle);
+      font-size: 12px;
+      color: var(--text-2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden JSON restore input -->
+  <input type="file" id="json-import-input" accept="application/json,.json" class="hidden" />
+
+  <!-- ========= 4-STEP FULLSCREEN ONBOARDING ========= -->
+  <div id="onboarding" class="onboarding hidden" role="dialog" aria-modal="true" aria-label="한끼핏 초기 설정">
+    <div class="ob-shell">
+      <div class="ob-topbar">
+        <div class="row">
+          <div class="brand-badge" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18.5 7A8 8 0 1 0 20 12"/><path d="M7.5 13h9a4.5 4.5 0 0 1-9 0Z" fill="currentColor" stroke="none"/><circle cx="19" cy="6" r="2.2" fill="#D4A359" stroke="none"/></svg>
+          </div>
+          <span style="font-weight:800;letter-spacing:-0.02em;">한끼핏 <span style="color:var(--teal);">Pro</span></span>
+          <span class="badge badge-neutral">오프라인 알파</span>
+        </div>
+        <div class="ob-dots" id="ob-dots" aria-hidden="true"></div>
+      </div>
+      <div id="ob-body"></div>
+    </div>
+  </div>
+
+  <!-- ========= MAIN APP SHELL ========= -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="drawer-backdrop" class="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="메인 메뉴">
+      <div class="brand">
+        <div class="brand-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18.5 7A8 8 0 1 0 20 12"/><path d="M7.5 13h9a4.5 4.5 0 0 1-9 0Z" fill="currentColor" stroke="none"/><circle cx="19" cy="6" r="2.2" fill="#D4A359" stroke="none"/></svg>
+        </div>
+        <div>
+          <div style="font-weight:800;font-size:15px;letter-spacing:-0.02em;">한끼핏 <span style="color:var(--teal);">Pro</span></div>
+          <div class="subtle" style="font-size:11px;" id="sidebar-track-label">일반인 모드 · 자동 맞춤</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="sidebar-nav"></nav>
+
+      <div class="sidebar-foot">
+        <button class="btn btn-sm" style="width:100%;justify-content:flex-start;" onclick="openBackupModal()">
+          <span id="ico-db"></span> 저장 · 백업 / 복원
+        </button>
+        <button class="btn btn-sm btn-ghost" style="width:100%;justify-content:flex-start;" onclick="reopenOnboarding()">
+          <span id="ico-sliders"></span> 초기 설정 다시 열기
+        </button>
+        <div class="subtle" style="font-size:10.5px;padding:2px 6px;line-height:1.4;">
+          의학적 진단·처방이 아닌 일반 웰니스 참고용이며, 모든 데이터는 기기 안에만 저장됩니다.
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="row" style="min-width:0;">
+          <button class="btn btn-icon btn-ghost mobile-menu-btn" onclick="toggleDrawer(true)" aria-label="메뉴 열기">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+          <div style="min-width:0;">
+            <div style="font-weight:750;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="page-title">오늘 요약</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="pill-switch" id="track-switch" data-active="0" role="tablist" aria-label="모드 전환">
+            <div class="pill-thumb"></div>
+            <button type="button" onclick="setTrack('easy')">일반인</button>
+            <button type="button" onclick="setTrack('pro')">전문가</button>
+          </div>
+          <button class="btn btn-icon btn-ghost" onclick="toggleTheme()" aria-label="테마 전환" id="theme-btn"></button>
+        </div>
+      </header>
+
+      <main class="content" id="main-content"></main>
+    </div>
+
+    <nav class="bottom-dock" id="bottom-dock" aria-label="하단 내비게이션"></nav>
+  </div>
+
+  <!-- ========= MODAL CONTAINER ========= -->
+  <div id="modal-root" class="hidden"></div>
+
+  <!-- ========= TOAST ========= -->
+  <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+   * 1. STORAGE ADAPTER (Capacitor Native Filesystem ↔ Web IndexedDB/localStorage)
+   * ===================================================================== */
+  const STATE_KEY = 'hankkifit_pro_v7';
+  const NATIVE_FILE = 'hankkifit_state_v7.json';
+  const IDB_NAME = 'hankkifit_offline_db';
+  const IDB_STORE = 'kv';
+  const SCHEMA_VERSION = 7;
+
+  function isCapacitorNative() {
+    try {
+      return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+    } catch { return false; }
+  }
+  function getCapPlugins() {
+    return (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins : {};
+  }
+
+  function idbOpen() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function idbGet(key) {
+    const db = await idbOpen();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => resolve(req.result ?? null);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function idbSet(key, val) {
+    const db = await idbOpen();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      const req = tx.objectStore(IDB_STORE).put(val, key);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function idbDel(key) {
+    const db = await idbOpen();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      const req = tx.objectStore(IDB_STORE).delete(key);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  const StorageAdapter = {
+    getBackendName() {
+      const plugins = getCapPlugins();
+      if (isCapacitorNative() && plugins.Filesystem) {
+        return '앱 내부 파일 (Capacitor Filesystem)';
+      }
+      if ('indexedDB' in window) {
+        return '브라우저 오프라인 (IndexedDB + localStorage)';
+      }
+      return '브라우저 로컬 저장소 (localStorage)';
+    },
+    async loadState() {
+      // 1) Capacitor Native Filesystem
+      const plugins = getCapPlugins();
+      if (isCapacitorNative() && plugins.Filesystem) {
+        try {
+          const res = await plugins.Filesystem.readFile({
+            path: NATIVE_FILE,
+            directory: 'DATA',
+            encoding: 'utf8'
+          });
+          if (res && res.data) {
+            const parsed = JSON.parse(res.data);
+            return this.validateAndMigrate(parsed);
+          }
+        } catch (err) {
+          // 파일 없음(첫 실행) 시 아래 웹 저장소 마이그레이션 폴백 확인
+        }
+      }
+      // 2) IndexedDB
+      try {
+        const val = await idbGet(STATE_KEY);
+        if (val) return this.validateAndMigrate(typeof val === 'string' ? JSON.parse(val) : val);
+      } catch {}
+      // 3) localStorage (현재 키 + 이전 프로토타입 키 점검)
+      try {
+        for (const k of [STATE_KEY, 'hankkifit_pro_v6', 'hankkifit_pro_v5']) {
+          const raw = localStorage.getItem(k);
+          if (raw) return this.validateAndMigrate(JSON.parse(raw));
+        }
+      } catch {}
+      return null;
+    },
+    async saveState(obj) {
+      obj.schemaVersion = SCHEMA_VERSION;
+      obj.updatedAt = new Date().toISOString();
+      const serialized = JSON.stringify(obj);
+      let ok = false;
+      const plugins = getCapPlugins();
+      if (isCapacitorNative() && plugins.Filesystem) {
+        try {
+          await plugins.Filesystem.writeFile({
+            path: NATIVE_FILE,
+            directory: 'DATA',
+            data: serialized,
+            encoding: 'utf8',
+            recursive: true
+          });
+          ok = true;
+        } catch (e) { console.warn('Filesystem write failed, falling back:', e); }
+      }
+      try { await idbSet(STATE_KEY, serialized); ok = true; } catch {}
+      try { localStorage.setItem(STATE_KEY, serialized); ok = true; } catch {}
+      return ok;
+    },
+    async exportBackup(obj) {
+      const payload = {
+        app: 'hankkifit-pro',
+        schemaVersion: SCHEMA_VERSION,
+        exportedAt: new Date().toISOString(),
+        data: obj
+      };
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const stamp = new Date().toISOString().slice(0, 10);
+      const fileName = `hankkifit-backup-${stamp}.json`;
+      const plugins = getCapPlugins();
+
+      // Capacitor Native: Cache에 쓰고 OS 공유 시트 호출
+      if (isCapacitorNative() && plugins.Filesystem && plugins.Share) {
+        try {
+          await plugins.Filesystem.writeFile({
+            path: fileName,
+            directory: 'CACHE',
+            data: jsonStr,
+            encoding: 'utf8',
+            recursive: true
+          });
+          const uriRes = await plugins.Filesystem.getUri({
+            path: fileName,
+            directory: 'CACHE'
+          });
+          await plugins.Share.share({
+            title: '한끼핏 백업 파일',
+            text: `한끼핏 오프라인 백업 (${stamp})`,
+            url: uriRes.uri,
+            dialogTitle: '백업 파일 저장 또는 보내기'
+          });
+          return { method: 'capacitor-share', fileName };
+        } catch (e) {
+          console.warn('Native share canceled/failed, falling back:', e);
+        }
+      }
+
+      // Web Share API (iOS Safari 파일 공유 지원 시)
+      try {
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const file = new File([blob], fileName, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+          await navigator.share({ files: [file], title: '한끼핏 백업 파일' });
+          return { method: 'web-share', fileName };
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return { method: 'canceled', fileName };
+      }
+
+      // 표준 브라우저 Blob 다운로드
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      return { method: 'download', fileName };
+    },
+    async importBackupFile(file) {
+      if (!file) throw new Error('선택된 파일이 없습니다.');
+      const text = await file.text();
+      let parsed;
+      try { parsed = JSON.parse(text); } catch { throw new Error('올바른 JSON 백업 파일이 아닙니다.'); }
+      const raw = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+      const migrated = this.validateAndMigrate(raw);
+      if (!migrated) throw new Error('백업 데이터 형식이 한끼핏 스키마와 맞지 않습니다.');
+      return migrated;
+    },
+    validateAndMigrate(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      if (!raw.profile && !raw.settings) return null;
+      const base = createDefaultState();
+      const merged = {
+        ...base,
+        ...raw,
+        profile: { ...base.profile, ...(raw.profile || {}) },
+        settings: { ...base.settings, ...(raw.settings || {}) },
+        plan: raw.plan ? { ...base.plan, ...raw.plan } : base.plan,
+        mealChecks: raw.mealChecks || {},
+        lockedMeals: raw.lockedMeals || {},
+        portions: raw.portions || {},
+        customMealsToday: Array.isArray(raw.customMealsToday) ? raw.customMealsToday : [],
+        supplements: Array.isArray(raw.supplements) && raw.supplements.length ? raw.supplements : base.supplements,
+        shoppingChecked: raw.shoppingChecked || {},
+        shoppingCustom: Array.isArray(raw.shoppingCustom) ? raw.shoppingCustom : [],
+        logs: Array.isArray(raw.logs) && raw.logs.length ? raw.logs : base.logs,
+        onboarded: raw.onboarded !== false,
+        schemaVersion: SCHEMA_VERSION
+      };
+      return merged;
+    },
+    async clearAll() {
+      const plugins = getCapPlugins();
+      if (isCapacitorNative() && plugins.Filesystem) {
+        try { await plugins.Filesystem.deleteFile({ path: NATIVE_FILE, directory: 'DATA' }); } catch {}
+      }
+      try { await idbDel(STATE_KEY); } catch {}
+      try { localStorage.removeItem(STATE_KEY); } catch {}
+    }
+  };
+  window.HankkiFitStorage = StorageAdapter;
+
+  /* =====================================================================
+   * 2. DATA: MICRONUTRIENTS, 48 KOREAN MEALS, DEFAULT SUPPLEMENTS, 18D LOGS
+   * ===================================================================== */
+  const MICROS = [
+    { key: 'vitD', label: '비타민 D', unit: 'mcg', targetM: 15, targetF: 15, risk: '피로감, 면역 저하, 골밀도 약화 및 기분 저하' },
+    { key: 'vitB12', label: '비타민 B12', unit: 'mcg', targetM: 2.4, targetF: 2.4, risk: '에너지 생성 저하, 집중력 하락, 빈혈 위험' },
+    { key: 'vitC', label: '비타민 C', unit: 'mg', targetM: 100, targetF: 100, risk: '피부·콜라겐 회복 지연, 항산화·면역 방어력 약화' },
+    { key: 'folate', label: '엽산(B9)', unit: 'mcg', targetM: 400, targetF: 400, risk: '적혈구 생성 저하, 만성 피로감' },
+    { key: 'iron', label: '철분', unit: 'mg', targetM: 10, targetF: 14, risk: '산소 운반 저하로 운동 수행력 급감, 어지럼증' },
+    { key: 'calcium', label: '칼슘', unit: 'mg', targetM: 800, targetF: 700, risk: '근수축·신경 전달 저하, 장기적 골손실 위험' },
+    { key: 'magnesium', label: '마그네슘', unit: 'mg', targetM: 350, targetF: 280, risk: '수면의 질 하락, 근육 경련, 스트레스 회복 지연' },
+    { key: 'zinc', label: '아연', unit: 'mg', targetM: 10, targetF: 8, risk: '단백질 합성·회복 둔화, 면역력 약화' },
+    { key: 'potassium', label: '칼륨', unit: 'mg', targetM: 3500, targetF: 3500, risk: '부종·혈압 조절 저하, 근육 피로 누적' },
+    { key: 'omega3', label: '오메가-3', unit: 'g', targetM: 1.6, targetF: 1.1, risk: '만성 염증 관리 저하, 심혈관·관절 회복 둔화' },
+    { key: 'fiber', label: '식이섬유', unit: 'g', targetM: 25, targetF: 20, risk: '포만감 급감, 장내 환경 불균형, 혈당 변동성 증가' }
+  ];
+
+  const ALLERGEN_LIST = ['유제품', '계란', '갑각류', '생선', '견과류', '대두', '글루텐', '돼지고기'];
+
+  // Compact meal builder: [id, name, slot, style, kcal, c, p, f, cost, allergens[], colorTag, microTuple[11], ingredients[], recipe]
+  // microTuple order: vitD, vitB12, vitC, folate, iron, calcium, magnesium, zinc, potassium, omega3, fiber
+  const RAW_MEALS = [
+    // Breakfast (12)
+    ['b1','그릭요거트 베리 볼','아침','균형',340,38,24,10,4500,['유제품','견과류'],'teal',[1.2,0.9,32,48,1.2,240,54,1.6,410,0.4,6.5],['그릭요거트 150g','블루베리 70g','아몬드 15g','귀리 25g'],'그릭요거트에 귀리·블루베리·아몬드를 올려 바로 섭취합니다.'],
+    ['b2','달걀 2개 + 현미밥 김국','아침','균형',410,48,22,14,3200,['계란','대두'],'teal',[2.6,1.3,8,65,2.4,95,48,1.9,380,0.2,4.2],['달걀 2개','현미밥 150g','재래김 1봉','국간장 약간'],'따뜻한 물에 간장·김을 풀어 맑은 국을 끓이고 반숙란과 현미밥을 곁들입니다.'],
+    ['b3','두부 스크램블 통밀토스트','아침','지중해',390,34,26,16,3800,['대두','글루텐'],'indigo',[0.2,0.2,18,72,3.1,210,76,2.1,520,0.5,6.8],['두부 150g','통밀식빵 2장','시금치 50g','방울토마토 6개'],'두부를 으깨 시금치와 볶아 통밀 토스트 위에 올립니다.'],
+    ['b4','오트밀 프로틴 바나나 죽','아침','저탄고단',380,44,32,7,3000,['유제품'],'teal',[1.0,0.8,10,36,1.8,180,68,1.7,490,0.2,6.0],['오트밀 50g','단백질 파우더 1스쿱','바나나 1/2개','저지방우유 150ml'],'우유와 오트밀을 전자레인지에 2분 돌린 뒤 프로틴과 바나나를 섞습니다.'],
+    ['b5','편의점 훈제란·두유·바나나','아침','간편',330,36,20,11,3900,['계란','대두'],'amber',[2.2,1.1,9,45,2.0,150,55,1.5,580,0.2,4.0],['훈제란 2개','무가당 두유 1팩','바나나 1개'],'별도 조리 없이 바로 챙겨 먹는 출근길 조합입니다.'],
+    ['b6','아보카도 연어 호밀 오픈샌드','아침','지중해',430,28,24,25,6800,['생선','글루텐'],'indigo',[8.5,3.2,16,80,1.9,60,62,1.4,610,1.9,7.5],['훈제연어 70g','아보카도 1/2개','호밀빵 1장','레몬즙'],'호밀빵 위에 으깬 아보카도와 연어, 레몬즙을 올립니다.'],
+    ['b7','닭가슴살 김치볶음 오트 죽','아침','저탄고단',360,35,34,9,3600,[],'teal',[0.1,0.5,14,42,1.7,52,48,1.8,440,0.1,5.2],['닭가슴살 100g','귀리 40g','배추김치 50g','참기름 1작은술'],'귀리와 물을 끓인 뒤 잘게 썬 김치와 닭가슴살을 넣어 마무리합니다.'],
+    ['b8','코티지치즈 사과 시나몬 컵','아침','저탄고단',310,32,26,8,4400,['유제품'],'amber',[0.8,0.7,12,24,0.8,195,38,1.4,340,0.1,4.6],['코티지치즈 150g','사과 1개','시나몬 가루'],'사과를 한입 크기로 썰어 코티지치즈와 시나몬을 섞습니다.'],
+    ['b9','고구마·그릭요거트·삶은계란','아침','균형',390,42,23,13,4100,['유제품','계란'],'teal',[2.0,1.1,26,56,1.8,180,58,1.7,620,0.2,5.5],['군고구마 150g','그릭요거트 100g','삶은계란 1개'],'따뜻한 고구마에 요거트와 삶은 계란을 곁들입니다.'],
+    ['b10','콩나물 북어국 & 잡곡밥 소','아침','균형',370,44,28,8,4200,['생선','대두'],'indigo',[1.8,1.9,10,60,2.2,110,64,1.9,490,0.4,4.8],['황태채 35g','콩나물 100g','잡곡밥 130g','대파'],'참기름에 황태채를 볶아 물을 붓고 콩나물과 함께 10분 끓입니다.'],
+    ['b11','편의점 닭가슴살 주먹밥 + 요구르트','아침','간편',365,45,25,9,3900,['유제품','대두'],'amber',[0.9,0.7,4,28,1.2,140,34,1.3,290,0.1,2.6],['닭가슴살 삼각김밥 1개','플레인 마시는 요거트 1개','방울토마토 1컵'],'편의점 구매 조합으로 출근 전 간편 섭취에 적합합니다.'],
+    ['b12','참치 깻잎 계란말이 & 보리밥','아침','저탄고단',420,34,34,16,4500,['생선','계란'],'teal',[4.2,2.4,15,62,2.5,140,62,2.2,480,0.9,4.5],['라이트 참치 100g','계란 2개','깻잎 5장','보리밥 120g'],'기름 뺀 참치와 깻잎을 넣어 계란말이를 부쳐 보리밥과 함께 먹습니다.'],
+
+    // Lunch (12)
+    ['l1','닭가슴살 현미 비빔밥','점심','균형',560,64,42,14,5500,['대두','계란'],'teal',[1.5,0.9,28,96,3.1,115,92,2.8,760,0.3,8.5],['닭가슴살 130g','현미밥 180g','시금치·콩나물·당근 150g','계란후라이 1개'],'나물과 닭가슴살을 현미밥 위에 얹고 저당 고추장으로 비빕니다.'],
+    ['l2','연어 포케 현미 샐러드 볼','점심','지중해',590,54,36,24,9500,['생선','대두'],'indigo',[11.0,3.8,34,110,2.8,110,98,2.6,880,2.2,8.8],['생연어 120g','현미밥 140g','에다마메 50g','아보카도 1/3개','오이·적양배추'],'재료 위에 간장·레몬·올리브오일 드레싱을 살짝 뿌립니다.'],
+    ['l3','소고기 우둔살 미역국 정식','점심','균형',540,56,42,15,7200,['대두'],'teal',[0.4,2.8,18,88,4.6,185,88,5.4,740,0.2,6.4],['소고기 우둔살 130g','건미역 10g','잡곡밥 180g','배추김치 60g'],'소고기와 불린 미역을 볶아 끓인 뒤 잡곡밥과 곁들입니다.'],
+    ['l4','고등어구이 + 시금치 된장 정식','점심','지중해',610,55,38,26,7500,['생선','대두'],'indigo',[10.5,4.9,24,105,3.4,195,96,2.8,840,2.6,7.0],['고등어 1토막(130g)','잡곡밥 180g','시금치된장국','무생채'],'에어프라이어 180도 15분 구운 고등어와 된장국·나물 정식입니다.'],
+    ['l5','두부 김치 돼지안심 제육덮밥','점심','균형',580,58,44,17,6500,['돼지고기','대두'],'teal',[0.5,1.2,26,74,2.9,210,94,3.4,790,0.2,7.2],['돼지안심 140g','부침두부 100g','김치 70g','잡곡밥 170g'],'기름기 적은 안심과 두부를 고춧가루·마늘 양념으로 볶아냅니다.'],
+    ['l6','오징어 숙회 보리비빔밥','점심','저탄고단',520,58,39,12,7800,['갑각류'],'indigo',[0.6,3.2,22,82,2.7,95,84,3.1,720,0.8,7.9],['오징어 130g','보리밥 180g','상추·오이·무순','초고추장 1큰술'],'데친 오징어와 채소를 보리밥에 얹어 가볍게 비빕니다.'],
+    ['l7','편의점 닭가슴살 샐러드 + 컵반','점심','간편',490,52,37,13,6900,['대두','글루텐'],'amber',[0.3,0.6,32,68,2.1,90,68,2.1,640,0.2,6.2],['닭가슴살 샐러드 1팩','현미밥 150g','발사믹 드레싱'],'시간 없을 때 편의점 조합으로 채소·단백질·탄수화물을 맞춥니다.'],
+    ['l8','새우 아보카도 메밀국수 샐러드','점심','지중해',530,56,33,18,8200,['갑각류','글루텐'],'indigo',[1.1,1.9,29,92,2.9,120,104,2.6,760,0.6,8.2],['칵테일새우 120g','메밀면 80g(건면)','아보카도 1/3개','방울토마토·어린잎'],'삶은 메밀면을 찬물에 헹궈 새우·채소·참깨드레싱과 버무립니다.'],
+    ['l9','닭다리살(껍질제거) 카레 잡곡덮밥','점심','균형',570,62,38,18,6200,['대두'],'teal',[0.3,0.6,24,68,2.6,85,78,2.5,690,0.2,6.8],['닭다리살 130g','당근·양파·브로콜리 150g','카레가루 2큰술','잡곡밥 170g'],'채소와 닭고기를 볶아 묽게 끓인 저지방 카레입니다.'],
+    ['l10','순두부 해물찌개 & 현미밥','점심','저탄고단',480,46,36,16,7400,['갑각류','계란','대두'],'indigo',[2.4,3.4,19,86,3.8,245,92,3.2,680,0.7,5.8],['순두부 200g','바지락·새우 90g','계란 1개','현미밥 150g'],'칼칼한 해물 육수에 순두부와 계란을 넣어 끓입니다.'],
+    ['l11','편의점 불고기 도시락(밥 2/3) + 우유','점심','간편',565,58,34,20,6400,['대두','유제품','글루텐'],'amber',[1.4,1.9,12,48,2.5,240,62,3.2,540,0.2,3.8],['편의점 고단백 도시락 1개','저지방 우유 200ml'],'밥을 2/3만 먹고 칼슘 보강용 우유를 곁들입니다.'],
+    ['l12','렌틸콩 참치 콥샐러드 & 통밀빵','점심','지중해',525,44,40,20,6800,['생선','계란','글루텐'],'indigo',[4.6,2.8,38,132,4.1,130,98,3.1,890,1.0,10.5],['참치 100g','삶은 렌틸콩 80g','삶은계란 1개','로메인·파프리카 150g','통밀빵 1장'],'식물성 식이섬유·엽산과 생선 오메가-3가 함께 풍부합니다.'],
+
+    // Dinner (12)
+    ['d1','닭가슴살 브로콜리 마늘볶음 & 고구마','저녁','저탄고단',470,46,44,11,5400,[],'teal',[0.1,0.6,68,94,2.2,86,82,2.4,860,0.2,7.6],['닭가슴살 160g','브로콜리 150g','마늘 4쪽','찐고구마 140g'],'올리브오일 1작은술에 마늘·브로콜리·닭가슴살을 볶아 고구마와 냅니다.'],
+    ['d2','대구살 맑은탕 & 현미밥 소','저녁','저탄고단',440,42,40,11,7600,['생선','대두'],'indigo',[2.2,2.1,24,78,2.0,115,84,2.2,820,0.9,5.4],['대구살 160g','무 100g','미나리·청경채 120g','현미밥 130g'],'소화 부담이 적은 야간 회복용 단백질 식단입니다.'],
+    ['d3','돼지목살(살코기) 부추볶음 & 쌈채소','저녁','균형',530,36,41,24,7800,['돼지고기','대두'],'teal',[0.8,1.5,38,88,3.0,120,86,3.8,840,0.2,7.4],['돼지 앞다리/살코기 150g','부추 80g','상추·깻잎 100g','잡곡밥 120g'],'쌈채소와 부추를 듬뿍 곁들여 칼륨·엽산을 보충합니다.'],
+    ['d4','연어 아스파라거스 구이 & 퀴노아','저녁','지중해',545,38,38,26,9800,['생선'],'indigo',[11.8,3.9,28,118,2.8,90,108,2.5,910,2.5,7.2],['생연어 130g','아스파라거스 100g','레몬·퀴노아 120g(조리후)'],'에어프라이어로 구워 오메가-3와 비타민 D를 집중 보충합니다.'],
+    ['d5','소고기 부채살 스테이크 샐러드','저녁','저탄고단',520,26,44,26,10500,[],'teal',[0.5,3.2,42,84,4.8,78,76,6.2,790,0.3,6.0],['소고기 부채살 150g','양파·파프리카 100g','어린잎 80g','단호박 100g'],'고단백·고철분·고아연 구성으로 근력 운동일 저녁에 알맞습니다.'],
+    ['d6','두부 버섯 들깨전골 & 잡곡밥','저녁','균형',485,44,30,20,5600,['대두'],'indigo',[0.4,0.3,20,96,3.9,290,112,2.8,790,0.9,8.4],['두부 200g','표고·느타리버섯 140g','들깨가루 2큰술','잡곡밥 130g'],'칼슘·마그네슘·식물성 오메가-3가 뛰어난 따뜻한 저녁 메뉴입니다.'],
+    ['d7','고등어 김치조림(저염) & 현미밥','저녁','균형',535,44,36,23,6800,['생선','대두'],'indigo',[9.8,4.5,24,88,3.1,180,88,2.6,790,2.3,6.4],['고등어 120g','묵은지 70g','무 80g','현미밥 140g'],'물기를 자작하게 잡아 졸여 나트륨 부담을 낮춘 한식 저녁입니다.'],
+    ['d8','편의점 훈제닭가슴살·양배추샐러드·고구마','저녁','간편',435,46,38,9,6200,[],'amber',[0.1,0.5,48,66,1.8,92,62,2.0,690,0.1,6.5],['훈제 닭가슴살 130g','양배추 믹스샐러드 1팩','고구마 140g'],'조리 없이 2분 만에 차릴 수 있는 깔끔한 감량 저녁입니다.'],
+    ['d9','닭안심 월남쌈 & 땅콩소스 소','저녁','균형',480,52,38,12,7200,['견과류','대두'],'teal',[0.1,0.5,58,86,2.3,78,74,2.2,760,0.2,6.8],['닭안심 140g','라이스페이퍼 5장','파프리카·오이·당근·깻잎 180g'],'다양한 생채소로 비타민 C와 식이섬유 밀도를 높입니다.'],
+    ['d10','해물 순두부 계란찜 & 보리밥','저녁','저탄고단',430,36,36,15,6100,['갑각류','계란','대두'],'indigo',[2.6,3.1,14,74,3.1,210,78,2.7,620,0.6,4.8],['순두부 150g','계란 2개','새우 70g','보리밥 120g'],'늦은 저녁에도 속이 편안한 고단백 구성입니다.'],
+    ['d11','편의점 계란 샐러드 샌드 + 프로틴음료','저녁','간편',455,34,36,18,6500,['계란','유제품','글루텐'],'amber',[2.1,1.5,14,48,2.1,210,58,1.9,410,0.2,3.4],['에그 샐러드 샌드위치 1개','단백질 음료(20g) 1팩'],'야근·외출 시 간편하게 단백질 목표를 채우는 조합입니다.'],
+    ['d12','병아리콩 토마토 스튜 & 닭가슴살','저녁','지중해',510,50,40,15,6400,[],'indigo',[0.2,0.5,46,128,3.8,118,96,2.9,930,0.3,10.2],['닭가슴살 130g','삶은 병아리콩 100g','홀토마토 150g','시금치 60g'],'풍부한 칼륨·엽산·식이섬유가 포만감을 오래 지켜 줍니다.'],
+
+    // Snacks (12)
+    ['s1','플레인 그릭요거트 & 호두','간식','균형',210,12,14,12,2600,['유제품','견과류'],'teal',[0.9,0.7,1,24,0.6,185,38,1.1,240,1.2,1.6],['그릭요거트 120g','호두 15g'],'오후 간식으로 단백질과 오메가-3를 함께 보충합니다.'],
+    ['s2','키위 2개 + 삶은 달걀 1개','간식','지중해',195,24,9,6,2100,['계란'],'amber',[1.1,0.5,130,52,1.0,62,32,0.9,520,0.1,4.4],['골드키위 2개','삶은달걀 1개'],'비타민 C 하루 권장량을 단번에 채우는 가성비 간식입니다.'],
+    ['s3','구운 아몬드 한 줌 & 무가당 두유','간식','지중해',230,10,13,16,2200,['견과류','대두'],'indigo',[0.2,0.2,0,34,1.9,180,96,1.6,460,0.2,4.8],['구운 아몬드 22g','무가당 두유 1팩'],'마그네슘과 칼슘 보충에 좋은 출근길·사무실 간식입니다.'],
+    ['s4','프로틴 쉐이크 + 바나나 1개','간식','저탄고단',250,30,27,2,2500,['유제품'],'teal',[0.8,0.9,11,26,0.9,160,54,1.2,460,0.1,3.2],['단백질 파우더 1스쿱','바나나 1개','물 250ml'],'운동 직후 빠른 단백질·글리코겐 회복용 간식입니다.'],
+    ['s5','방울토마토 & 스트링치즈 2개','간식','간편',170,8,14,9,2400,['유제품'],'amber',[0.6,0.6,28,28,0.6,340,26,1.4,410,0.1,2.2],['방울토마토 150g','스트링치즈 2개'],'편의점에서 쉽게 구해 칼슘과 비타민 C를 보충합니다.'],
+    ['s6','찐 단호박 150g & 우유 1잔','간식','균형',225,30,10,7,2300,['유제품'],'teal',[1.8,0.8,18,44,1.0,260,44,1.2,610,0.1,3.8],['단호박 150g','우유 200ml'],'저녁 전 허기를 달래며 칼륨과 칼슘을 채워 줍니다.'],
+    ['s7','에다마메(풋콩) 한 컵','간식','지중해',190,14,18,8,2000,['대두'],'indigo',[0.0,0.0,9,180,3.2,92,94,1.9,620,0.4,7.6],['냉동 에다마메 150g'],'엽산·마그네슘·식이섬유가 매우 높은 숨은 효자 간식입니다.'],
+    ['s8','구운 김 + 훈제란 2개','간식','저탄고단',175,4,16,10,2000,['계란'],'teal',[2.2,1.1,6,34,1.9,72,28,1.3,230,0.2,1.4],['도시락김 1봉','훈제란 2개'],'탄수화물 부담 없이 저녁 단백질만 가볍게 채웁니다.'],
+    ['s9','오렌지 1개 + 코티지치즈 100g','간식','지중해',185,20,16,4,2800,['유제품'],'amber',[0.6,0.5,72,46,0.5,145,28,0.9,440,0.1,3.6],['오렌지 1개','코티지치즈 100g'],'상큼한 비타민 C와 느린 흡수 단백질(카제인) 조합입니다.'],
+    ['s10','고구마 말랭이(소) + 저지방 우유','간식','간편',235,34,11,5,2500,['유제품'],'amber',[1.4,0.8,10,22,0.9,240,42,1.1,520,0.1,3.0],['고구마 말랭이 40g','저지방 우유 200ml'],'바쁜 일정 중 에너지가 떨어질 때 먹기 좋습니다.'],
+    ['s11','브라질너트·아몬드 믹스 + 두유','간식','저탄고단',220,8,12,16,2600,['견과류','대두'],'indigo',[0.1,0.1,0,30,1.6,170,104,1.8,430,0.2,4.4],['믹스견과 22g','무가당 두유 1팩'],'마그네슘과 불포화지방산을 간편하게 채웁니다.'],
+    ['s12','케일 사과 그린 스무디 & 단백질 1/2','간식','지중해',205,28,15,3,3100,['유제품'],'teal',[0.4,0.5,68,78,1.6,145,46,0.9,520,0.1,4.8],['케일 40g','사과 1개','단백질 파우더 1/2스쿱','물 200ml'],'채소 섭취가 부족한 날 한 잔으로 미량영양소를 보충합니다.']
+  ];
+
+  const MEALS = RAW_MEALS.map(m => {
+    const micros = {};
+    MICROS.forEach((def, idx) => { micros[def.key] = m[11][idx]; });
+    return {
+      id: m[0], name: m[1], slot: m[2], style: m[3],
+      kcal: m[4], c: m[5], p: m[6], f: m[7], cost: m[8],
+      allergens: m[9], color: m[10], micros,
+      ingredients: m[12], recipe: m[13]
+    };
+  });
+  const MEAL_MAP = Object.fromEntries(MEALS.map(m => [m.id, m]));
+
+  const DEFAULT_SUPPLEMENTS = [
+    { id: 'sup_d3', name: '비타민 D3', dose: '2,000 IU (50mcg)', time: '08:30', note: '아침 식후 (지용성)', enabled: true, takenToday: false, days: [0,1,2,3,4,5,6], boosts: { vitD: 25 } },
+    { id: 'sup_omega', name: '오메가-3 (rTG)', dose: 'EPA+DHA 1,000mg', time: '12:40', note: '점심 식직후', enabled: true, takenToday: false, days: [0,1,2,3,4,5,6], boosts: { omega3: 1.0 } },
+    { id: 'sup_mg', name: '마그네슘 글리시네이트', dose: '200mg', time: '22:00', note: '취침 1시간 전', enabled: true, takenToday: false, days: [0,1,2,3,4,5,6], boosts: { magnesium: 200 } }
+  ];
+
+  const SUPP_PRESETS = {
+    vitD: { name: '비타민 D3', dose: '2,000 IU', time: '08:30', note: '아침 식후', boosts: { vitD: 25 } },
+    vitB12: { name: '비타민 B12', dose: '10mcg', time: '08:30', note: '아침 식후', boosts: { vitB12: 10 } },
+    vitC: { name: '비타민 C', dose: '500mg', time: '12:30', note: '점심 식후', boosts: { vitC: 500 } },
+    folate: { name: '활성형 엽산', dose: '400mcg', time: '08:30', note: '아침 식후', boosts: { folate: 400 } },
+    iron: { name: '철분 (킬레이트)', dose: '14mg', time: '10:30', note: '공복 또는 비타민 C와 함께', boosts: { iron: 14 } },
+    calcium: { name: '칼슘 + D', dose: '400mg', time: '19:30', note: '저녁 식후 (철분과 분리)', boosts: { calcium: 400, vitD: 5 } },
+    magnesium: { name: '마그네슘 글리시네이트', dose: '200mg', time: '22:00', note: '취침 1시간 전', boosts: { magnesium: 200 } },
+    zinc: { name: '아연 피콜리네이트', dose: '10mg', time: '19:30', note: '저녁 식후', boosts: { zinc: 10 } },
+    potassium: { name: '전해질·칼륨 믹스', dose: '600mg', time: '15:00', note: '충분한 물과 섭취', boosts: { potassium: 600 } },
+    omega3: { name: '오메가-3 (rTG)', dose: '1,000mg', time: '12:40', note: '점심 식직후', boosts: { omega3: 1.0 } },
+    fiber: { name: '차전자피 식이섬유', dose: '5g', time: '18:00', note: '물 300ml 이상과 섭취', boosts: { fiber: 5 } },
+    multi: { name: '종합비타민 · 미네랄', dose: '1정', time: '08:30', note: '아침 식후', boosts: { vitD: 10, vitB12: 2.4, vitC: 90, folate: 250, zinc: 8, iron: 6, magnesium: 60, calcium: 150 } }
+  };
+
+  function generateSampleLogs() {
+    const logs = [];
+    const baseW = 73.6;
+    const today = new Date();
+    const sleeps = [7.4, 7.2, 5.1, 6.8, 7.5, 7.1, 4.9, 6.6, 7.3, 7.6, 7.0, 5.4, 6.9, 7.4, 7.2, 7.0, 5.2, 7.3];
+    const intakes = [2080, 2040, 2190, 2020, 1990, 2120, 2240, 2010, 1980, 2050, 2030, 2160, 2000, 1990, 2060, 2010, 2150, 2020];
+    for (let i = 17; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const idx = 17 - i;
+      const sleepH = sleeps[idx];
+      const sleepNoise = sleepH < 5.6 ? 0.55 : (sleepH < 6.7 ? 0.18 : -0.05);
+      const trend = baseW - idx * 0.055;
+      const w = +(trend + sleepNoise + Math.sin(idx * 1.1) * 0.12).toFixed(2);
+      logs.push({
+        date: d.toISOString().slice(0, 10),
+        weight: w,
+        kcalIn: intakes[idx],
+        sleepH,
+        sleepQ: sleepH < 5.6 ? 2 : (sleepH < 6.9 ? 3 : 4)
+      });
+    }
+    return logs;
+  }
+
+  function createDefaultState() {
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      onboarded: false,
+      theme: 'light',
+      track: 'easy', // 'easy' | 'pro'
+      activeTab: 'dashboard',
+      nutritionMode: 'food', // 'food' | 'macro'
+      profile: {
+        sex: 'male',
+        age: 28,
+        heightCm: 175,
+        weightKg: 73.6,
+        bfMethod: 'inbody', // 'unknown' | 'visual' | 'inbody' | 'caliper' | 'dexa'
+        bodyFatPct: 18,
+        trainYears: 2, // 0, 1, 2, 4
+        sessionsPerWeek: 4,
+        cardioRatio: 35, // %
+        stepsPerDay: 8500,
+        jobType: 'desk', // 'desk' | 'standing' | 'active'
+        goal: 'cut', // 'cut' | 'maintain' | 'bulk'
+        weeklyRatePct: 0.65, // %BW/week
+        sleepHours: 6.5,
+        sleepQuality: 3, // 1..5
+        dietStyle: '균형', // '균형' | '저탄고단' | '지중해' | '간편'
+        mealPattern: '3+1', // '2' | '3' | '3+1'
+        dailyBudget: 18000,
+        allergies: []
+      },
+      settings: {
+        rmrOverride: 'auto', // 'auto' | 'mifflin' | 'tenhaaf' | 'katch' | 'cunningham' | 'tinsley'
+        compensationPct: 18, // 0..35
+        adaptiveTdeeOverride: null,
+        proReactMode: 'scale', // 'scale' | 'swap'
+        microView: 'ring', // 'ring' | 'bar'
+        shopRange: 'day', // 'day' | 'week'
+        alarmSound: true
+      },
+      plan: {
+        slots: { '아침': 'b1', '점심': 'l1', '저녁': 'd1', '간식': 's2' }
+      },
+      mealChecks: {}, // slot -> 'full' | 'half' | 'skip' | undefined
+      lockedMeals: {},
+      portions: {}, // slot -> multiplier (0.7..1.4)
+      customMealsToday: [],
+      supplements: DEFAULT_SUPPLEMENTS.map(s => ({ ...s, boosts: { ...s.boosts }, days: [...s.days] })),
+      shoppingChecked: {},
+      shoppingCustom: [],
+      logs: generateSampleLogs(),
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  let state = createDefaultState();
+  let obStep = 0; // 0: welcome, 1: mode, 2: wizard-1, 3: wizard-2, 4: wizard-3, 5: building
+  let draftProfile = null;
+  let draftTrack = 'easy';
+  let draftNutritionMode = 'food';
+  let lastAlarmCheckMinute = '';
+  let snoozedUntil = {}; // id -> epoch ms
+
+  /* =====================================================================
+   * 3. METABOLIC, SLEEP, PARTITIONING, DYNAMIC E_kg & ADAPTIVE ENGINE
+   * ===================================================================== */
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function computeSleepMetrics(p) {
+    const hScore = p.sleepHours >= 7.5 && p.sleepHours <= 9 ? 100
+      : p.sleepHours >= 7 ? 88
+      : p.sleepHours >= 6 ? 72
+      : p.sleepHours >= 5 ? 52 : 34;
+    const qScore = [25, 45, 68, 86, 100][clamp((p.sleepQuality || 3) - 1, 0, 4)];
+    const score = Math.round(hScore * 0.58 + qScore * 0.42);
+    const tier = score >= 80 ? 'good' : (score >= 60 ? 'fair' : 'poor');
+    const tierLabel = score >= 80 ? '회복 양호' : (score >= 60 ? '수면 보통' : '수면 부족');
+    // 수면 부족 시 체중 감량 중 FFM 손실 비중 증가 + 무의식 NEAT 소폭 하락 반영
+    const ffmPenalty = score >= 80 ? 0 : (score >= 60 ? 0.04 : 0.11);
+    const neatFactor = score >= 80 ? 1.0 : (score >= 60 ? 0.96 : 0.90);
+    return { score, tier, tierLabel, ffmPenalty, neatFactor };
+  }
+
+  function computeMetabolism(s) {
+    const p = s.profile;
+    const st = s.settings;
+    const W = clamp(+p.weightKg || 70, 35, 200);
+    const H = clamp(+p.heightCm || 170, 120, 225);
+    const A = clamp(+p.age || 28, 15, 90);
+    const isMale = p.sex === 'male';
+    const knowsBF = p.bfMethod !== 'unknown';
+    const bfReliability = { unknown: 0, visual: 0.45, inbody: 0.72, caliper: 0.85, dexa: 0.98 }[p.bfMethod] || 0.5;
+    const bfPct = knowsBF ? clamp(+p.bodyFatPct || (isMale ? 18 : 26), 5, 55) : (isMale ? 19 : 27);
+    const fmKg = W * (bfPct / 100);
+    const ffmKg = Math.max(25, W - fmKg);
+
+    // 5종 RMR 공식
+    const mifflin = Math.round(10 * W + 6.25 * H - 5 * A + (isMale ? 5 : -161));
+    const tenhaaf = Math.round(11.936 * W + 5.8775 * H - 8.129 * A + (isMale ? 191.027 : 0) + 29.279);
+    const katch = Math.round(370 + 21.6 * ffmKg);
+    const cunningham = Math.round(500 + 22 * ffmKg);
+    const tinsley = Math.round(25.9 * ffmKg + 284);
+
+    // 자동 분기 로직
+    let autoFormula = 'mifflin';
+    if (!knowsBF) {
+      autoFormula = p.sessionsPerWeek >= 3 ? 'tenhaaf' : 'mifflin';
+    } else if (bfReliability < 0.6 && p.sessionsPerWeek >= 3) {
+      autoFormula = 'tenhaaf';
+    } else if (p.trainYears >= 4 && bfPct <= (isMale ? 15 : 22) && bfReliability >= 0.7) {
+      autoFormula = 'tinsley';
+    } else if (p.trainYears >= 2 && p.sessionsPerWeek >= 4) {
+      autoFormula = 'cunningham';
+    } else {
+      autoFormula = 'katch';
+    }
+
+    const activeFormula = (st.rmrOverride && st.rmrOverride !== 'auto') ? st.rmrOverride : autoFormula;
+    const formulas = [
+      { key: 'mifflin', name: 'Mifflin-St Jeor (1990)', short: 'Mifflin', val: mifflin, desc: '체성분 미입력 일반 성인 표준' },
+      { key: 'tenhaaf', name: 'Ten-Haaf (2014)', short: 'Ten-Haaf', val: tenhaaf, desc: '운동 활동 성인(키·체중·나이)' },
+      { key: 'katch', name: 'Katch-McArdle', short: 'Katch', val: katch, desc: '제지방량 기반 일반·피트니스' },
+      { key: 'cunningham', name: 'Cunningham (1980)', short: 'Cunningham', val: cunningham, desc: '꾸준한 근력·지구력 훈련자' },
+      { key: 'tinsley', name: 'Tinsley (2019)', short: 'Tinsley', val: tinsley, desc: '고경력 보디빌딩·저체지방' }
+    ];
+    const bmr = (formulas.find(x => x.key === activeFormula) || formulas[0]).val;
+
+    const sleep = computeSleepMetrics(p);
+
+    // NEAT (직업 + 걸음 수 + 수면 보정)
+    const jobBase = { desk: 160, standing: 340, active: 560 }[p.jobType] || 180;
+    const stepKcal = Math.max(0, (+p.stepsPerDay || 7000) - 2500) * 0.036;
+    const neat = Math.round((jobBase + stepKcal) * sleep.neatFactor);
+
+    // EAT (운동 횟수 · 강도 · 에너지 보상 계수 반영)
+    const rawDailyEat = (p.sessionsPerWeek * (240 + p.trainYears * 18 + W * 1.4)) / 7;
+    const cardioFrac = clamp(+p.cardioRatio || 30, 0, 100) / 100;
+    const cutAmplifier = p.goal === 'cut' ? 1.25 : 0.85;
+    const compPct = clamp(+st.compensationPct, 0, 35);
+    const effComp = Math.min(0.42, (compPct / 100) * (0.45 + cardioFrac * 0.85) * cutAmplifier);
+    const eat = Math.round(rawDailyEat * (1 - effComp));
+
+    // TEF (초기 추정 약 10% 전후, 고단백 감량 시 소폭 상향)
+    const tefPct = p.goal === 'cut' ? 0.115 : 0.10;
+    const baseNoTef = bmr + neat + eat;
+    const tef = Math.round(baseNoTef * (tefPct / (1 - tefPct)));
+    const staticTdee = bmr + neat + eat + tef;
+    const tdee = st.adaptiveTdeeOverride ? Math.round(st.adaptiveTdeeOverride) : staticTdee;
+
+    // 동적 에너지 밀도 & 예상 지방/근육 분배 (Forbes-Hall 근사 + 수면 보정)
+    const ratePct = p.goal === 'maintain' ? 0 : clamp(+p.weeklyRatePct || 0.5, 0.15, 1.35);
+    const deltaKgPerWeek = (p.goal === 'cut' ? -1 : p.goal === 'bulk' ? 1 : 0) * W * (ratePct / 100);
+
+    let fFfm = 0.12;
+    if (p.goal === 'cut') {
+      const leanFactor = clamp((isMale ? 22 : 30) - bfPct, 0, 18) * 0.012;
+      const speedFactor = Math.max(0, ratePct - 0.5) * 0.18;
+      fFfm = clamp(0.08 + leanFactor + speedFactor + sleep.ffmPenalty, 0.06, 0.44);
+    } else if (p.goal === 'bulk') {
+      const speedGainFat = Math.max(0, ratePct - 0.25) * 0.42;
+      fFfm = clamp(0.66 - speedGainFat - sleep.ffmPenalty * 0.9, 0.25, 0.72);
+    }
+    const fFm = 1 - fFfm;
+    const eKg = Math.round(9400 * fFm + 1800 * fFfm);
+    const dailyDelta = Math.round((deltaKgPerWeek * eKg) / 7);
+    const rawTargetKcal = tdee + dailyDelta;
+    const targetKcal = Math.max(1200, Math.round(rawTargetKcal / 10) * 10);
+
+    // Alpert 이론 지방 동원 상한 & IOC EA
+    const alpertCap = Math.round(69 * fmKg);
+    const actualDeficit = Math.max(0, tdee - targetKcal);
+    const alpertExceeded = p.goal === 'cut' && actualDeficit > alpertCap;
+    const ea = +((targetKcal - eat) / ffmKg).toFixed(1);
+    const eaThreshold = isMale ? 25 : 30;
+    const eaRisk = ea < eaThreshold;
+
+    // FFM 기반 단백질 자동 배정
+    let pPerFfm = 2.1;
+    if (p.goal === 'cut') {
+      pPerFfm = bfPct <= (isMale ? 15 : 22) ? 2.75 : 2.35;
+      if (sleep.tier === 'poor') pPerFfm += 0.15;
+    } else if (p.goal === 'bulk') {
+      pPerFfm = 2.15;
+    }
+    const targetP = Math.round(clamp(ffmKg * pPerFfm, W * 1.4, W * 2.8));
+    const fatPct = p.dietStyle === '지중해' ? 0.30 : (p.dietStyle === '저탄고단' ? 0.24 : 0.26);
+    const targetF = Math.max(40, Math.round((targetKcal * fatPct) / 9));
+    const targetC = Math.max(80, Math.round((targetKcal - targetP * 4 - targetF * 9) / 4));
+
+    // Hall(2011) 스타일 16주 비선형 예측 곡선 (1kg 변화당 ~24 kcal/day 대사 적응 근사)
+    const projection = [];
+    let wCur = W;
+    for (let wk = 0; wk <= 16; wk++) {
+      projection.push({ week: wk, weight: +wCur.toFixed(2), linear: +(W + deltaKgPerWeek * wk).toFixed(2) });
+      const curTdee = tdee + (wCur - W) * 24;
+      const dK = targetKcal - curTdee;
+      wCur += (dK * 7) / eKg;
+    }
+
+    // Adaptive TDEE (EWMA 추세 기반 역산)
+    const adaptive = computeAdaptiveTdee(s.logs, eKg, staticTdee);
+
+    return {
+      W, H, A, isMale, bfPct, fmKg: +fmKg.toFixed(1), ffmKg: +ffmKg.toFixed(1),
+      bfReliability, autoFormula, activeFormula, formulas,
+      bmr, neat, eat, tef, effCompPct: Math.round(effComp * 100),
+      staticTdee, tdee, targetKcal, dailyDelta, ratePct, deltaKgPerWeek: +deltaKgPerWeek.toFixed(2),
+      fFm: Math.round(fFm * 100), fFfm: Math.round(fFfm * 100), eKg,
+      alpertCap, actualDeficit, alpertExceeded, ea, eaThreshold, eaRisk,
+      targetP, targetC, targetF, sleep, projection, adaptive
+    };
+  }
+
+  function computeAdaptiveTdee(logs, eKg, priorTdee) {
+    if (!logs || logs.length < 7) {
+      return { ready: false, days: logs ? logs.length : 0, estimated: priorTdee, delta: 0, series: [], slopePerDay: 0, sleepNoiseDays: 0 };
+    }
+    const sorted = [...logs].sort((a, b) => a.date.localeCompare(b.date));
+    const alpha = 0.25;
+    let ewma = sorted[0].weight;
+    let sleepNoiseDays = 0;
+    const series = sorted.map((row, idx) => {
+      if (idx === 0) ewma = row.weight;
+      else {
+        const wAlpha = row.sleepH < 5.8 ? 0.12 : alpha; // 수면 부족 수분정체 노이즈 감쇠
+        ewma = wAlpha * row.weight + (1 - wAlpha) * ewma;
+      }
+      if (row.sleepH < 5.8) sleepNoiseDays++;
+      return { ...row, ewma: +ewma.toFixed(2), noiseFlag: row.sleepH < 5.8 };
+    });
+    const recent = series.slice(-14);
+    const n = recent.length;
+    let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0, sumIn = 0;
+    recent.forEach((r, i) => {
+      sumX += i; sumY += r.ewma; sumXY += i * r.ewma; sumXX += i * i; sumIn += r.kcalIn;
+    });
+    const denom = n * sumXX - sumX * sumX || 1;
+    const slopePerDay = (n * sumXY - sumX * sumY) / denom;
+    const avgIn = sumIn / n;
+    const rawEst = avgIn - slopePerDay * eKg;
+    // Prior와 가중 블렌딩해 극단적 튀는 현상 억제
+    const blendW = clamp(n / 21, 0.35, 0.8);
+    const estimated = Math.round(rawEst * blendW + priorTdee * (1 - blendW));
+    return {
+      ready: n >= 10,
+      days: series.length,
+      avgIn: Math.round(avgIn),
+      slopePerWeek: +(slopePerDay * 7).toFixed(2),
+      estimated: clamp(estimated, 1150, 4800),
+      delta: Math.round(estimated - priorTdee),
+      sleepNoiseDays,
+      series
+    };
+  }
+
+  /* =====================================================================
+   * 4. MEAL PLANNER, MICRONUTRIENTS & ASYMMETRIC RISK ANALYSIS
+   * ===================================================================== */
+  function getActiveSlots() {
+    if (state.profile.mealPattern === '2') return ['점심', '저녁'];
+    if (state.profile.mealPattern === '3') return ['아침', '점심', '저녁'];
+    return ['아침', '점심', '저녁', '간식'];
+  }
+
+  function isMealSafe(meal) {
+    const allergies = state.profile.allergies || [];
+    return !meal.allergens.some(a => allergies.includes(a));
+  }
+
+  function ensurePlanSlots() {
+    const slots = getActiveSlots();
+    const meta = computeMetabolism(state);
+    const slotRatios = {
+      '2': { '점심': 0.52, '저녁': 0.48 },
+      '3': { '아침': 0.27, '점심': 0.39, '저녁': 0.34 },
+      '3+1': { '아침': 0.24, '점심': 0.34, '저녁': 0.30, '간식': 0.12 }
+    }[state.profile.mealPattern];
+
+    slots.forEach(slot => {
+      const existing = MEAL_MAP[state.plan.slots[slot]];
+      if (!existing || existing.slot !== slot || !isMealSafe(existing)) {
+        const candidates = MEALS.filter(m => m.slot === slot && isMealSafe(m));
+        const styled = candidates.filter(m => m.style === state.profile.dietStyle);
+        const pool = styled.length ? styled : (candidates.length ? candidates : MEALS.filter(m => m.slot === slot));
+        const targetS = meta.targetKcal * (slotRatios[slot] || 0.25);
+        pool.sort((a, b) => Math.abs(a.kcal - targetS) - Math.abs(b.kcal - targetS));
+        state.plan.slots[slot] = pool[0].id;
+      }
+      if (!state.portions[slot]) {
+        const meal = MEAL_MAP[state.plan.slots[slot]];
+        const targetS = meta.targetKcal * (slotRatios[slot] || 0.25);
+        state.portions[slot] = +clamp(targetS / meal.kcal, 0.75, 1.35).toFixed(1);
+      }
+    });
+  }
+
+  function regeneratePlan(preserveLocks = true) {
+    const slots = getActiveSlots();
+    const meta = computeMetabolism(state);
+    const slotRatios = {
+      '2': { '점심': 0.52, '저녁': 0.48 },
+      '3': { '아침': 0.27, '점심': 0.39, '저녁': 0.34 },
+      '3+1': { '아침': 0.24, '점심': 0.34, '저녁': 0.30, '간식': 0.12 }
+    }[state.profile.mealPattern];
+
+    slots.forEach(slot => {
+      if (preserveLocks && state.lockedMeals[slot]) return;
+      const curId = state.plan.slots[slot];
+      let pool = MEALS.filter(m => m.slot === slot && isMealSafe(m));
+      if (!pool.length) pool = MEALS.filter(m => m.slot === slot);
+      const preferred = pool.filter(m => m.style === state.profile.dietStyle && m.id !== curId);
+      const others = pool.filter(m => m.id !== curId);
+      const pickPool = preferred.length ? preferred : (others.length ? others : pool);
+      // 자연식 균형 모드일 때 미량영양소 밀도가 높은 메뉴 가중치 부여
+      const chosen = state.nutritionMode === 'food'
+        ? pickPool[Math.floor(Math.random() * Math.min(pickPool.length, 4))]
+        : pickPool[Math.floor(Math.random() * pickPool.length)];
+      state.plan.slots[slot] = chosen.id;
+      const targetS = meta.targetKcal * (slotRatios[slot] || 0.25);
+      state.portions[slot] = +clamp(targetS / chosen.kcal, 0.75, 1.35).toFixed(1);
+      delete state.mealChecks[slot];
+    });
+    saveAndRender();
+    toast('새 식단 조합을 구성했어요.');
+  }
+
+  function getTodayTotals() {
+    ensurePlanSlots();
+    const slots = getActiveSlots();
+    let planKcal = 0, planC = 0, planP = 0, planF = 0, cost = 0;
+    let eatenKcal = 0, eatenC = 0, eatenP = 0, eatenF = 0;
+    const foodMicros = {};
+    const suppMicros = {};
+    MICROS.forEach(m => { foodMicros[m.key] = 0; suppMicros[m.key] = 0; });
+
+    slots.forEach(slot => {
+      const m = MEAL_MAP[state.plan.slots[slot]];
+      if (!m) return;
+      const mult = state.portions[slot] || 1;
+      planKcal += m.kcal * mult;
+      planC += m.c * mult;
+      planP += m.p * mult;
+      planF += m.f * mult;
+      cost += m.cost;
+
+      const chk = state.mealChecks[slot];
+      const eatMult = chk === 'full' ? 1 : (chk === 'half' ? 0.5 : (chk === 'skip' ? 0 : 1));
+      // 아직 하나도 체크 안 한 경우 계획 기준 미리보기, 하나라도 체크된 경우 체크 반영
+      const anyChecked = slots.some(sl => state.mealChecks[sl] !== undefined) || state.customMealsToday.length > 0;
+      const useMult = anyChecked ? (chk === 'full' ? 1 : (chk === 'half' ? 0.5 : (chk === 'skip' ? 0 : 0))) : 1;
+      eatenKcal += m.kcal * mult * useMult;
+      eatenC += m.c * mult * useMult;
+      eatenP += m.p * mult * useMult;
+      eatenF += m.f * mult * useMult;
+      MICROS.forEach(d => { foodMicros[d.key] += (m.micros[d.key] || 0) * mult * useMult; });
+    });
+
+    // 직접 입력한 식단(전문가 자율 입력 또는 테스트 시나리오)
+    (state.customMealsToday || []).forEach(cm => {
+      eatenKcal += +cm.kcal || 0;
+      eatenC += +cm.c || 0;
+      eatenP += +cm.p || 0;
+      eatenF += +cm.f || 0;
+      if (cm.micros) {
+        MICROS.forEach(d => { foodMicros[d.key] += +(cm.micros[d.key] || 0); });
+      }
+    });
+
+    // 영양제 합산 (매크로+영양제 모드이거나 enabled된 영양제 반영)
+    (state.supplements || []).forEach(sup => {
+      if (!sup.enabled) return;
+      const boosts = sup.boosts || {};
+      Object.keys(boosts).forEach(k => {
+        if (suppMicros[k] !== undefined) suppMicros[k] += boosts[k];
+      });
+    });
+
+    const isMale = state.profile.sex === 'male';
+    const microSummary = MICROS.map(d => {
+      const target = isMale ? d.targetM : d.targetF;
+      const food = +foodMicros[d.key].toFixed(1);
+      const supp = +suppMicros[d.key].toFixed(1);
+      const total = +(food + supp).toFixed(1);
+      const foodPct = Math.round((food / target) * 100);
+      const totalPct = Math.round((total / target) * 100);
+      return { ...d, target, food, supp, total, foodPct, totalPct };
+    });
+
+    const anyChecked = slots.some(sl => state.mealChecks[sl] !== undefined) || state.customMealsToday.length > 0;
+    return {
+      anyChecked,
+      planKcal: Math.round(planKcal), planC: Math.round(planC), planP: Math.round(planP), planF: Math.round(planF),
+      cost: Math.round(cost),
+      kcal: Math.round(eatenKcal), c: Math.round(eatenC), p: Math.round(eatenP), f: Math.round(eatenF),
+      microSummary
+    };
+  }
+
+  function analyzeRisks(meta, tot) {
+    const diff = tot.kcal - meta.targetKcal;
+    const pct = meta.targetKcal > 0 ? Math.round((tot.kcal / meta.targetKcal) * 100) : 0;
+    const lowMicros = tot.microSummary.filter(m => m.totalPct < 70).sort((a, b) => a.totalPct - b.totalPct);
+    const warnings = [];
+    let status = 'ok';
+    let headline = '오늘 밸런스가 안정적이에요';
+    let sub = `목표 대비 약 ${pct}% 수준으로 잘 채워지고 있어요.`;
+
+    if (tot.kcal > meta.targetKcal + 150) {
+      status = 'over';
+      headline = '오바됐어요!';
+      sub = `오늘 목표보다 약 ${diff.toLocaleString()} kcal 더 드셨어요. 한 끼쯤은 괜찮으니 다음 끼니만 가볍게 조절하고 푹 주무세요.`;
+    } else if (tot.kcal < meta.targetKcal - 380 || tot.kcal < meta.bmr * 0.92) {
+      status = 'under';
+      headline = '너무 적게 드셨어요 — 이러면 오히려 잘 안 빠져요!';
+      sub = `목표보다 약 ${Math.abs(diff).toLocaleString()} kcal 부족합니다. 굶다시피 먹으면 몸이 에너지를 아끼려 해 정체기가 빨라져요.`;
+      warnings.push('에너지 절약 반응: 섭취량이 너무 낮으면 평소 무의식 활동량이 줄어 소비 열량 자체가 떨어집니다.');
+      warnings.push('근손실 위험: 체지방만 빠지지 않고 근육이 같이 빠져 기초대사량이 낮아지고 요요가 쉬워집니다.');
+      if (meta.sleep.tier !== 'good') {
+        warnings.push('수면 회복 악화: 잠이 부족한 상태에서 극단적 소식을 하면 피로감·폭식 충동이 더 커집니다.');
+      }
+      warnings.push('호르몬·컨디션 저하: 집중력 하락, 추위 민감, 수족냉증, 다음 날 보상성 폭식 가능성이 높아집니다.');
+    }
+
+    if (tot.p < meta.targetP * 0.72) {
+      if (status === 'ok') { status = 'warn'; headline = '단백질이 꽤 부족해요'; sub = `목표 대비 ${Math.round(meta.targetP - tot.p)}g 덜 채워졌어요.`; }
+      warnings.push(`단백질 부족(${tot.p}g / ${meta.targetP}g): 포만감이 떨어지고 근육 유지·회복이 느려집니다.`);
+    }
+
+    if (lowMicros.length >= 2) {
+      if (status === 'ok') { status = 'warn'; headline = '비타민·미네랄이 비어 있어요'; sub = `${lowMicros.slice(0, 3).map(m => m.label).join(', ')} 보충이 필요해요.`; }
+      lowMicros.slice(0, 4).forEach(m => {
+        warnings.push(`${m.label} 부족(${m.totalPct}%): ${m.risk}`);
+      });
+    }
+
+    if (meta.alpertExceeded || meta.eaRisk) {
+      if (state.track === 'pro') {
+        warnings.push(`[안전 가드] 목표 적자(${meta.actualDeficit} kcal) 또는 에너지 가용성(${meta.ea} kcal/kg FFM)이 권고 경계를 벗어났습니다.`);
+      } else if (status === 'ok') {
+        status = 'under';
+        headline = '설정된 목표 속도가 몸에 조금 벅차요';
+        sub = '체지방 대비 너무 빠른 감량은 근손실과 피로를 키웁니다. 주간 목표를 조금 완만하게 낮춰 보세요.';
+        warnings.push('과도한 절식은 장기적인 유지력을 떨어뜨리고 피로 누적·대사 저하를 유발합니다.');
+      }
+    }
+
+    return { status, headline, sub, diff, pct, lowMicros, warnings };
+  }
+
+  /* =====================================================================
+   * 5. REACTIVE PRO FEATURE: ADD CUSTOM MEAL -> AUTO SCALE OR SWAP
+   * ===================================================================== */
+  function addCustomMeal(name, kcal, c, p, f, reactMode) {
+    state.customMealsToday.push({ id: 'cm_' + Date.now(), name, kcal, c, p, f, addedAt: new Date().toTimeString().slice(0, 5) });
+    const meta = computeMetabolism(state);
+    const slots = getActiveSlots();
+    const unchecked = slots.filter(sl => !state.mealChecks[sl] && !state.lockedMeals[sl]);
+
+    if (unchecked.length > 0) {
+      const eatenSoFar = slots.reduce((acc, sl) => {
+        const m = MEAL_MAP[state.plan.slots[sl]];
+        const mult = state.portions[sl] || 1;
+        if (state.mealChecks[sl] === 'full') return acc + m.kcal * mult;
+        if (state.mealChecks[sl] === 'half') return acc + m.kcal * mult * 0.5;
+        return acc;
+      }, 0) + state.customMealsToday.reduce((a, x) => a + (+x.kcal || 0), 0);
+
+      const remainingTarget = Math.max(200, meta.targetKcal - eatenSoFar);
+      if (reactMode === 'scale') {
+        const curRem = unchecked.reduce((a, sl) => a + MEAL_MAP[state.plan.slots[sl]].kcal * (state.portions[sl] || 1), 0) || 1;
+        const ratio = remainingTarget / curRem;
+        unchecked.forEach(sl => {
+          state.portions[sl] = +clamp((state.portions[sl] || 1) * ratio, 0.5, 1.4).toFixed(2);
+        });
+        toast(`"${name}" 반영 완료 — 남은 ${unchecked.length}끼니 분량을 자동 보정했어요.`);
+      } else {
+        const perSlot = remainingTarget / unchecked.length;
+        unchecked.forEach(sl => {
+          const pool = MEALS.filter(m => m.slot === sl && isMealSafe(m));
+          pool.sort((a, b) => Math.abs(a.kcal - perSlot) - Math.abs(b.kcal - perSlot));
+          if (pool[0]) {
+            state.plan.slots[sl] = pool[0].id;
+            state.portions[sl] = +clamp(perSlot / pool[0].kcal, 0.7, 1.3).toFixed(2);
+          }
+        });
+        toast(`"${name}" 반영 완료 — 남은 끼니를 맞춤 메뉴로 자동 교체했어요.`);
+      }
+    } else {
+      toast(`"${name}" 기록이 추가되었어요.`);
+    }
+    saveAndRender();
+  }
+
+  /* =====================================================================
+   * 6. SVG ICONS & CHARTS (100% OFFLINE)
+   * ===================================================================== */
+  const ICONS = {
+    home: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>',
+    utensils: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+    leaf: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+    bell: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+    cart: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>',
+    chart: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>',
+    db: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>',
+    sliders: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>',
+    sun: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+    moon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+  };
+
+  function svgRing(pct, color, centerText, subLabel, size = 78) {
+    const r = 30;
+    const c = 2 * Math.PI * r;
+    const clamped = clamp(pct, 0, 100);
+    const offset = c * (1 - clamped / 100);
+    return `
+      <div class="ring-box">
+        <svg class="ring-svg" viewBox="0 0 76 76" style="width:${size}px;height:${size}px;">
+          <circle class="ring-track" cx="38" cy="38" r="${r}" />
+          <circle class="ring-val" cx="38" cy="38" r="${r}" stroke="${color}"
+            stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
+            transform="rotate(-90 38 38)" />
+          <text x="38" y="42" text-anchor="middle" font-size="13.5" font-weight="800" fill="currentColor" class="tabular">${centerText}</text>
+        </svg>
+        <span style="font-size:11.5px;color:var(--text-2);font-weight:600;">${subLabel}</span>
+      </div>`;
+  }
+
+  function svgRmrBars(meta) {
+    const maxV = Math.max(...meta.formulas.map(f => f.val)) * 1.08;
+    return `<div class="stack" style="gap:9px;">` + meta.formulas.map(f => {
+      const pct = Math.round((f.val / maxV) * 100);
+      const isActive = f.key === meta.activeFormula;
+      return `
+        <div style="display:grid;grid-template-columns:108px 1fr 72px;align-items:center;gap:8px;font-size:12px;">
+          <div style="font-weight:${isActive ? 700 : 500};color:${isActive ? 'var(--teal)' : 'var(--text-2)'};">${f.short}${isActive ? ' ★' : ''}</div>
+          <div style="height:10px;border-radius:99px;background:var(--bg-soft);overflow:hidden;">
+            <div style="height:100%;width:${pct}%;border-radius:99px;background:${isActive ? 'var(--teal)' : 'var(--border-strong)'};transition:width 0.35s;"></div>
+          </div>
+          <div class="mono" style="text-align:right;font-weight:${isActive ? 700 : 500};">${f.val.toLocaleString()}</div>
+        </div>`;
+    }).join('') + `</div>`;
+  }
+
+  function svgTdeeBreakdown(meta) {
+    const parts = [
+      { label: 'BMR', val: meta.bmr, color: 'var(--teal)' },
+      { label: 'NEAT', val: meta.neat, color: 'var(--indigo)' },
+      { label: 'EAT', val: meta.eat, color: 'var(--amber)' },
+      { label: 'TEF', val: meta.tef, color: 'var(--terra)' }
+    ];
+    const total = meta.staticTdee || 1;
+    const bar = parts.map(pt => `<div style="width:${(pt.val / total) * 100}%;background:${pt.color};height:100%;" title="${pt.label}: ${pt.val} kcal"></div>`).join('');
+    const legend = parts.map(pt => `<div class="row" style="gap:6px;font-size:12px;"><span style="width:9px;height:9px;border-radius:3px;background:${pt.color};display:inline-block;"></span><span class="muted">${pt.label}</span><strong class="mono">${pt.val}</strong></div>`).join('');
+    return `<div style="height:16px;border-radius:99px;overflow:hidden;display:flex;background:var(--bg-soft);margin-bottom:10px;">${bar}</div>
+            <div class="row wrap" style="gap:12px;">${legend}</div>`;
+  }
+
+  function svgProjectionChart(proj) {
+    if (!proj || proj.length < 2) return '';
+    const W = 520, H = 195, padL = 42, padR = 14, padT = 14, padB = 26;
+    const allY = proj.flatMap(d => [d.weight, d.linear]);
+    const minY = Math.floor(Math.min(...allY) - 0.8);
+    const maxY = Math.ceil(Math.max(...allY) + 0.8);
+    const spanY = Math.max(1, maxY - minY);
+    const sx = i => padL + (i / (proj.length - 1)) * (W - padL - padR);
+    const sy = v => padT + ((maxY - v) / spanY) * (H - padT - padB);
+    const dDyn = proj.map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(i).toFixed(1)},${sy(p.weight).toFixed(1)}`).join(' ');
+    const dLin = proj.map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(i).toFixed(1)},${sy(p.linear).toFixed(1)}`).join(' ');
+    const areaD = `${dDyn} L${sx(proj.length - 1).toFixed(1)},${H - padB} L${padL},${H - padB} Z`;
+    const gridYs = [minY, minY + spanY * 0.5, maxY];
+    return `
+      <div class="svg-chart-wrap">
+        <svg viewBox="0 0 ${W} ${H}">
+          ${gridYs.map(y => `
+            <line x1="${padL}" y1="${sy(y).toFixed(1)}" x2="${W - padR}" y2="${sy(y).toFixed(1)}" stroke="var(--border)" stroke-dasharray="3,3" />
+            <text x="${padL - 6}" y="${(sy(y) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-3)">${y.toFixed(1)}</text>
+          `).join('')}
+          ${[0, 4, 8, 12, 16].map(wk => `
+            <text x="${sx(wk).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--text-3)">${wk}주</text>
+          `).join('')}
+          <path d="${areaD}" fill="var(--teal)" opacity="0.09" />
+          <path d="${dLin}" fill="none" stroke="var(--text-3)" stroke-width="1.6" stroke-dasharray="4,4" />
+          <path d="${dDyn}" fill="none" stroke="var(--teal)" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="${sx(0).toFixed(1)}" cy="${sy(proj[0].weight).toFixed(1)}" r="3.5" fill="var(--teal)" />
+          <circle cx="${sx(proj.length - 1).toFixed(1)}" cy="${sy(proj[proj.length - 1].weight).toFixed(1)}" r="4" fill="var(--teal)" />
+          <text x="${(sx(proj.length - 1) - 4).toFixed(1)}" y="${(sy(proj[proj.length - 1].weight) - 9).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--teal)">${proj[proj.length - 1].weight.toFixed(1)}kg</text>
+        </svg>
+      </div>`;
+  }
+
+  function svgAdaptiveChart(series) {
+    if (!series || series.length < 3) return '<p class="muted">기록이 3일 이상 쌓이면 추세 그래프가 표시됩니다.</p>';
+    const W = 540, H = 200, padL = 42, padR = 14, padT = 14, padB = 26;
+    const allY = series.flatMap(d => [d.weight, d.ewma]);
+    const minY = Math.floor((Math.min(...allY) - 0.5) * 2) / 2;
+    const maxY = Math.ceil((Math.max(...allY) + 0.5) * 2) / 2;
+    const spanY = Math.max(0.8, maxY - minY);
+    const sx = i => padL + (i / (series.length - 1)) * (W - padL - padR);
+    const sy = v => padT + ((maxY - v) / spanY) * (H - padT - padB);
+    const dEwma = series.map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(i).toFixed(1)},${sy(p.ewma).toFixed(1)}`).join(' ');
+    return `
+      <div class="svg-chart-wrap">
+        <svg viewBox="0 0 ${W} ${H}">
+          ${[minY, minY + spanY * 0.5, maxY].map(y => `
+            <line x1="${padL}" y1="${sy(y).toFixed(1)}" x2="${W - padR}" y2="${sy(y).toFixed(1)}" stroke="var(--border)" stroke-dasharray="3,3" />
+            <text x="${padL - 6}" y="${(sy(y) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-3)">${y.toFixed(1)}</text>
+          `).join('')}
+          ${series.map((p, i) => (i === 0 || i === series.length - 1 || i === Math.floor(series.length / 2))
+            ? `<text x="${sx(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--text-3)">${p.date.slice(5)}</text>` : '').join('')}
+          <path d="${dEwma}" fill="none" stroke="var(--indigo)" stroke-width="2.5" stroke-linecap="round" />
+          ${series.map((p, i) => `<circle cx="${sx(i).toFixed(1)}" cy="${sy(p.weight).toFixed(1)}" r="${p.noiseFlag ? 4.2 : 3}" fill="${p.noiseFlag ? 'var(--amber)' : 'var(--text-3)'}" opacity="${p.noiseFlag ? 0.95 : 0.7}"><title>${p.date}: ${p.weight}kg (수면 ${p.sleepH}h)</title></circle>`).join('')}
+        </svg>
+      </div>`;
+  }
+
+  /* =====================================================================
+   * 7. SUPPLEMENT AUDIO CHIME & .ICS CALENDAR ALARM EXPORT
+   * ===================================================================== */
+  function playChime() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.14);
+        osc.stop(ctx.currentTime + i * 0.14 + 0.58);
+      });
+    } catch {}
+  }
+
+  function exportSupplementICS() {
+    const active = state.supplements.filter(s => s.enabled);
+    if (!active.length) return toast('활성화된 영양제가 없어요.');
+    const now = new Date();
+    const ymd = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    const pad = n => String(n).padStart(2, '0');
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//HankkiFit Pro//Supplement Alarm//KO',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH'
+    ];
+    active.forEach(s => {
+      const [hh, mm] = (s.time || '08:30').split(':').map(Number);
+      const start = `${ymd(now)}T${pad(hh)}${pad(mm)}00`;
+      const endMin = mm + 10;
+      const endH = hh + Math.floor(endMin / 60);
+      const end = `${ymd(now)}T${pad(endH % 24)}${pad(endMin % 60)}00`;
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${s.id}-${ymd(now)}@hankkifit.alpha`,
+        `DTSTAMP:${ymd(now)}T000000Z`,
+        `DTSTART:${start}`,
+        `DTEND:${end}`,
+        `RRULE:FREQ=DAILY`,
+        `SUMMARY:💊 ${s.name} (${s.dose})`,
+        `DESCRIPTION:${s.note || '한끼핏 영양제 복용 알람'}`,
+        'BEGIN:VALARM',
+        'TRIGGER:PT0M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${s.name} 복용 시간입니다`,
+        'END:VALARM',
+        'END:VEVENT'
+      );
+    });
+    lines.push('END:VCALENDAR');
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'hankkifit-supplements.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast('캘린더(.ics) 알람 파일을 저장했어요. 열어서 추가하세요!');
+  }
+
+  function startAlarmWatcher() {
+    setInterval(() => {
+      if (!state.onboarded) return;
+      const now = new Date();
+      const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      const day = now.getDay();
+      if (hhmm === lastAlarmCheckMinute) return;
+      lastAlarmCheckMinute = hhmm;
+
+      const hit = state.supplements.find(s => {
+        if (!s.enabled || s.takenToday) return false;
+        const snooze = snoozedUntil[s.id];
+        if (snooze && Date.now() >= snooze && Date.now() < snooze + 65000) return true;
+        return s.time === hhmm && (!s.days || s.days.includes(day));
+      });
+      if (hit) {
+        if (state.settings.alarmSound) playChime();
+        openAlarmAlertModal(hit);
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try { new Notification(`한끼핏 영양제 알람: ${hit.name}`, { body: `${hit.dose} · ${hit.note || ''}` }); } catch {}
+        }
+      }
+    }, 15000);
+  }
+
+  /* =====================================================================
+   * 8. UI HELPERS (Toast, Drawer, Theme, Modals)
+   * ===================================================================== */
+  function toast(msg) {
+    const wrap = document.getElementById('toast-wrap');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => { el.remove(); }, 2800);
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme || 'light');
+    const metaTheme = document.getElementById('meta-theme-color');
+    if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#101316' : '#F6F6F3');
+    const btn = document.getElementById('theme-btn');
+    if (btn) btn.innerHTML = state.theme === 'dark' ? ICONS.sun : ICONS.moon;
+  }
+
+  window.toggleTheme = function () {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+    StorageAdapter.saveState(state);
+  };
+
+  window.toggleDrawer = function (open) {
+    document.getElementById('sidebar').classList.toggle('open', !!open);
+    document.getElementById('drawer-backdrop').classList.toggle('open', !!open);
+  };
+
+  window.setTrack = function (track) {
+    if (state.track === track) return;
+    state.track = track;
+    if (track === 'easy' && state.activeTab === 'adaptive') state.activeTab = 'dashboard';
+    saveAndRender();
+    toast(track === 'easy' ? '일반인 버전(자동 맞춤)으로 전환했어요.' : '전문가 버전(전 엔진 공개)으로 전환했어요.');
+  };
+
+  function closeModal() {
+    const root = document.getElementById('modal-root');
+    root.classList.add('hidden');
+    root.innerHTML = '';
+  }
+  window.closeModal = closeModal;
+
+  function showModal(innerHtml) {
+    const root = document.getElementById('modal-root');
+    root.innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this) closeModal()"><div class="modal">${innerHtml}</div></div>`;
+    root.classList.remove('hidden');
+  }
+
+  function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function saveAndRender() {
+    StorageAdapter.saveState(state);
+    renderApp();
+  }
+
+  /* =====================================================================
+   * 9. 4-STEP FULLSCREEN ONBOARDING
+   * ===================================================================== */
+  window.reopenOnboarding = function () {
+    toggleDrawer(false);
+    draftProfile = JSON.parse(JSON.stringify(state.profile));
+    draftTrack = state.track;
+    draftNutritionMode = state.nutritionMode;
+    obStep = 0;
+    document.getElementById('onboarding').classList.remove('hidden', 'fade-out');
+    renderOnboarding();
+  };
+
+  function renderOnboarding() {
+    const dots = document.getElementById('ob-dots');
+    dots.innerHTML = [0, 1, 2, 3, 4].map(i => `<span class="ob-dot ${obStep === i ? 'active' : (obStep > i ? 'done' : '')}"></span>`).join('');
+    const body = document.getElementById('ob-body');
+
+    if (obStep === 0) {
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      body.innerHTML = `
+        <div class="ob-step-panel stack" style="gap:22px;padding:12px 0;">
+          <div class="ob-logo-mark">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18.5 7A8 8 0 1 0 20 12"/><path d="M7.5 13h9a4.5 4.5 0 0 1-9 0Z" fill="currentColor" stroke="none"/><circle cx="19" cy="6" r="2.2" fill="#D4A359" stroke="none"/></svg>
+          </div>
+          <div class="stack" style="gap:10px;">
+            <span class="badge badge-teal" style="width:fit-content;">서버 전송 0 · 100% 기기 내 저장</span>
+            <h1 class="ob-hero-title">내 몸 반응에 맞춘<br/>오프라인 식단 코치</h1>
+            <p class="ob-hero-desc">회원가입이나 클라우드 로그인 없이 기기 안에만 기록이 보관됩니다. 체성분과 수면 상태에 맞춰 오늘 먹을 한식 식단과 영양제 타이밍을 정리해 드려요.</p>
+          </div>
+          ${isIOS ? `<div class="ios-hint"><span>📱</span><span><b>iOS Safari 팁:</b> 하단 공유 버튼 → <b>홈 화면에 추가</b>로 열면 캐시 자동 정리를 줄이고 앱처럼 전체화면으로 쓸 수 있어요.</span></div>` : ''}
+          <div class="row wrap" style="gap:10px;">
+            <button class="btn btn-primary btn-lg" onclick="obNext(1)">시작하기</button>
+            <button class="btn btn-lg" onclick="triggerImportJson()">기존 백업 파일 복원</button>
+          </div>
+          <div class="subtle" style="font-size:12px;">※ 의학적 진단·처방 목적이 아닌 일반 웰니스 참고용 앱입니다.</div>
+        </div>`;
+      return;
+    }
+
+    if (obStep === 1) {
+      body.innerHTML = `
+        <div class="ob-step-panel stack" style="gap:16px;">
+          <div>
+            <h2 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-0.02em;">어떤 화면으로 시작할까요?</h2>
+            <p class="muted" style="margin:4px 0 0;">언제든 상단 스위치로 데이터 손실 없이 바꿀 수 있어요.</p>
+          </div>
+          <div class="grid-2">
+            <button type="button" class="ob-mode-card ${draftTrack === 'easy' ? 'selected' : ''}" onclick="setDraftTrack('easy')">
+              <div class="row-between">
+                <span style="font-weight:800;font-size:16px;">일반인 버전</span>
+                <span class="badge badge-teal">자동 추천</span>
+              </div>
+              <div class="ob-mini-preview">
+                <div class="row" style="gap:10px;">
+                  <div style="width:36px;height:36px;border-radius:50%;border:4px solid var(--teal);border-right-color:var(--border);flex-shrink:0;"></div>
+                  <div style="flex:1;">
+                    <div style="font-size:12px;font-weight:700;">복잡한 공식은 숨기고 결과만</div>
+                    <div class="subtle" style="font-size:11px;">오늘 식단 체크 → 채워짐/부족함 안내</div>
+                  </div>
+                </div>
+                <div class="row" style="gap:6px;">
+                  <span class="badge badge-amber">오바됐어요!</span>
+                  <span class="badge badge-terra">적게 먹으면 왜 안 빠질까?</span>
+                </div>
+              </div>
+              <div class="muted" style="font-size:12.5px;line-height:1.5;">체성분 입력 방식만 고르면 내부에서 가장 적합한 방식을 자동으로 선택합니다. 너무 적게 먹을 때 생기는 문제점과 부족한 영양소를 꼼꼼히 알려 줘요.</div>
+            </button>
+
+            <button type="button" class="ob-mode-card pro ${draftTrack === 'pro' ? 'selected' : ''}" onclick="setDraftTrack('pro')">
+              <div class="row-between">
+                <span style="font-weight:800;font-size:16px;">전문가 버전</span>
+                <span class="badge badge-indigo">전 엔진 공개</span>
+              </div>
+              <div class="ob-mini-preview">
+                <div class="stack" style="gap:5px;">
+                  <div class="row-between" style="font-size:11px;"><span class="muted">RMR 5종 분기</span><span class="mono" style="color:var(--indigo);font-weight:700;">Ten-Haaf / Tinsley</span></div>
+                  <div style="height:6px;border-radius:99px;background:var(--border);overflow:hidden;"><div style="width:76%;height:100%;background:var(--indigo);"></div></div>
+                  <div style="height:6px;border-radius:99px;background:var(--border);overflow:hidden;"><div style="width:62%;height:100%;background:var(--teal);"></div></div>
+                </div>
+                <div class="row" style="gap:6px;">
+                  <span class="badge badge-indigo">보상 계수·EA</span>
+                  <span class="badge badge-neutral">직접 입력→자동 보정</span>
+                </div>
+              </div>
+              <div class="muted" style="font-size:12.5px;line-height:1.5;">사용 중인 공식·동적 에너지 밀도·수면 분배 보정·18일 적응형 추세를 모두 공개하고, 식단을 직접 입력하면 남은 끼니를 자동으로 재계산합니다.</div>
+            </button>
+          </div>
+          <div class="row-between" style="margin-top:6px;">
+            <button class="btn" onclick="obNext(0)">이전</button>
+            <button class="btn btn-primary btn-lg" onclick="obNext(2)">다음 단계</button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    if (obStep === 2) {
+      const p = draftProfile;
+      body.innerHTML = `
+        <div class="ob-step-panel card stack" style="gap:16px;padding:20px;">
+          <div>
+            <span class="badge badge-neutral">1 / 3 · 기본 & 체성분</span>
+            <h2 style="margin:6px 0 0;font-size:20px;font-weight:800;">체성분 정보는 어느 정도 알고 계세요?</h2>
+          </div>
+          <div class="grid-4">
+            <div class="field"><label>성별</label>
+              <select class="select" onchange="setDraftField('sex',this.value)">
+                <option value="male" ${p.sex === 'male' ? 'selected' : ''}>남성</option>
+                <option value="female" ${p.sex === 'female' ? 'selected' : ''}>여성</option>
+              </select>
+            </div>
+            <div class="field"><label>나이</label><input class="input tabular" type="number" min="15" max="90" value="${p.age}" onchange="setDraftField('age',+this.value)"/></div>
+            <div class="field"><label>키 (cm)</label><input class="input tabular" type="number" min="120" max="225" value="${p.heightCm}" onchange="setDraftField('heightCm',+this.value)"/></div>
+            <div class="field"><label>체중 (kg)</label><input class="input tabular" type="number" step="0.1" min="35" max="200" value="${p.weightKg}" onchange="setDraftField('weightKg',+this.value)"/></div>
+          </div>
+          <div class="field">
+            <label>체지방률 측정 방식 (정확도에 맞춰 계산 방식 자동 선택)</label>
+            <div class="chip-group">
+              ${[['unknown','잘 모름'],['visual','눈바디 추정'],['inbody','인바디(BIA)'],['caliper','캘리퍼'],['dexa','DEXA']].map(([k, lbl]) =>
+                `<button type="button" class="chip ${p.bfMethod === k ? 'active' : ''}" onclick="setDraftField('bfMethod','${k}',true)">${lbl}</button>`
+              ).join('')}
+            </div>
+          </div>
+          ${p.bfMethod !== 'unknown' ? `
+            <div class="field">
+              <div class="row-between"><label>체지방률 추정치</label><strong class="mono">${p.bodyFatPct}%</strong></div>
+              <input type="range" class="slider" min="6" max="48" step="0.5" value="${p.bodyFatPct}" style="--pct:${((p.bodyFatPct-6)/42)*100}%" oninput="setDraftField('bodyFatPct',+this.value);this.style.setProperty('--pct',((this.value-6)/42)*100+'%');this.previousElementSibling.lastElementChild.textContent=this.value+'%';" />
+            </div>` : `<div class="ios-hint">체지방률을 몰라도 키·체중·운동 습관만으로 무난하게 시작할 수 있어요.</div>`}
+          <div class="field">
+            <label>알레르기 / 제외할 식품 (선택)</label>
+            <div class="chip-group">
+              ${ALLERGEN_LIST.map(a => {
+                const on = p.allergies.includes(a);
+                return `<button type="button" class="chip ${on ? 'active' : ''}" onclick="toggleDraftAllergy('${a}')">${a}</button>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="row-between">
+            <button class="btn" onclick="obNext(1)">이전</button>
+            <button class="btn btn-primary btn-lg" onclick="obNext(3)">다음 단계</button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    if (obStep === 3) {
+      const p = draftProfile;
+      body.innerHTML = `
+        <div class="ob-step-panel card stack" style="gap:16px;padding:20px;">
+          <div>
+            <span class="badge badge-neutral">2 / 3 · 운동 · 목표 · 수면</span>
+            <h2 style="margin:6px 0 0;font-size:20px;font-weight:800;">평소 활동량과 수면 컨디션은 어떤가요?</h2>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>운동 경력</label>
+              <select class="select" onchange="setDraftField('trainYears',+this.value)">
+                <option value="0" ${p.trainYears == 0 ? 'selected' : ''}>입문 (6개월 미만)</option>
+                <option value="1" ${p.trainYears == 1 ? 'selected' : ''}>초급 (6개월~2년)</option>
+                <option value="2" ${p.trainYears == 2 ? 'selected' : ''}>중급 (2~4년)</option>
+                <option value="4" ${p.trainYears == 4 ? 'selected' : ''}>상급 (4년 이상)</option>
+              </select>
+            </div>
+            <div class="field"><label>주당 운동 횟수</label>
+              <select class="select" onchange="setDraftField('sessionsPerWeek',+this.value)">
+                ${[0,1,2,3,4,5,6,7].map(n => `<option value="${n}" ${p.sessionsPerWeek == n ? 'selected' : ''}>주 ${n}회</option>`).join('')}
+              </select>
+            </div>
+            <div class="field"><label>일 평균 걸음 수</label>
+              <input class="input tabular" type="number" step="500" min="1000" max="30000" value="${p.stepsPerDay}" onchange="setDraftField('stepsPerDay',+this.value)"/>
+            </div>
+          </div>
+          <div class="field">
+            <label>목표 방향</label>
+            <div class="chip-group">
+              ${[['cut','체지방 감량'],['maintain','체중 유지·체성분 개선'],['bulk','깔끔한 증량']].map(([k, lbl]) =>
+                `<button type="button" class="chip ${p.goal === k ? 'active' : ''}" onclick="setDraftField('goal','${k}',true)">${lbl}</button>`
+              ).join('')}
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <div class="row-between"><label>평균 수면 시간</label><strong class="mono">${p.sleepHours}시간</strong></div>
+              <input type="range" class="slider indigo" min="4" max="10" step="0.5" value="${p.sleepHours}" style="--pct:${((p.sleepHours-4)/6)*100}%" oninput="setDraftField('sleepHours',+this.value);this.style.setProperty('--pct',((this.value-4)/6)*100+'%');this.previousElementSibling.lastElementChild.textContent=this.value+'시간';" />
+            </div>
+            <div class="field">
+              <div class="row-between"><label>수면의 질 (체감)</label><strong class="mono">${p.sleepQuality} / 5</strong></div>
+              <input type="range" class="slider indigo" min="1" max="5" step="1" value="${p.sleepQuality}" style="--pct:${((p.sleepQuality-1)/4)*100}%" oninput="setDraftField('sleepQuality',+this.value);this.style.setProperty('--pct',((this.value-1)/4)*100+'%');this.previousElementSibling.lastElementChild.textContent=this.value+' / 5';" />
+            </div>
+          </div>
+          <div class="row-between">
+            <button class="btn" onclick="obNext(2)">이전</button>
+            <button class="btn btn-primary btn-lg" onclick="obNext(4)">다음 단계</button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    if (obStep === 4) {
+      const p = draftProfile;
+      body.innerHTML = `
+        <div class="ob-step-panel card stack" style="gap:16px;padding:20px;">
+          <div>
+            <span class="badge badge-neutral">3 / 3 · 식단 취향 & 영양제</span>
+            <h2 style="margin:6px 0 0;font-size:20px;font-weight:800;">평소 먹기 편한 패턴을 골라 주세요</h2>
+          </div>
+          <div class="field">
+            <label>선호 식단 스타일</label>
+            <div class="chip-group">
+              ${['균형','저탄고단','지중해','간편'].map(st =>
+                `<button type="button" class="chip ${p.dietStyle === st ? 'active' : ''}" onclick="setDraftField('dietStyle','${st}',true)">${st === '간편' ? '간편식·편의점' : st}</button>`
+              ).join('')}
+            </div>
+          </div>
+          <div class="field">
+            <label>하루 식사 구성</label>
+            <div class="chip-group">
+              ${[['2','2끼 (점심·저녁)'],['3','3끼'],['3+1','3끼 + 간식']].map(([k, lbl]) =>
+                `<button type="button" class="chip ${p.mealPattern === k ? 'active' : ''}" onclick="setDraftField('mealPattern','${k}',true)">${lbl}</button>`
+              ).join('')}
+            </div>
+          </div>
+          <div class="field">
+            <label>비타민·미네랄 채우는 방식</label>
+            <div class="grid-2">
+              <button type="button" class="ob-mode-card ${draftNutritionMode === 'food' ? 'selected' : ''}" style="padding:13px;" onclick="setDraftNutritionMode('food')">
+                <strong style="font-size:14px;">자연식 균형 우선</strong>
+                <span class="muted" style="font-size:12px;">채소·생선 등 음식으로 비타민을 최대한 채우게 추천</span>
+              </button>
+              <button type="button" class="ob-mode-card ${draftNutritionMode === 'macro' ? 'selected' : ''}" style="padding:13px;" onclick="setDraftNutritionMode('macro')">
+                <strong style="font-size:14px;">매크로 집중 + 영양제 보충</strong>
+                <span class="muted" style="font-size:12px;">탄·단·지를 편하게 맞추고 빈 곳은 영양제로 보강</span>
+              </button>
+            </div>
+          </div>
+          <div class="row-between">
+            <button class="btn" onclick="obNext(3)">이전</button>
+            <button class="btn btn-primary btn-lg" onclick="finishOnboardingBuild()">맞춤 플랜 만들기</button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    if (obStep === 5) {
+      const isPro = draftTrack === 'pro';
+      body.innerHTML = `
+        <div class="ob-step-panel card stack" style="gap:18px;padding:28px 22px;max-width:480px;margin:0 auto;width:100%;">
+          <div style="text-align:center;">
+            <h2 style="margin:0;font-size:21px;font-weight:800;">맞춤 플랜을 구성하고 있어요</h2>
+            <p class="muted" style="margin:6px 0 0;font-size:13px;">모든 계산은 기기 안에서만 안전하게 실행됩니다.</p>
+          </div>
+          <div class="build-progress-track"><div class="build-progress-fill" id="ob-build-fill"></div></div>
+          <div class="stack" style="gap:8px;">
+            <div class="build-stage" id="bs-1"><span>1</span><strong>${isPro ? '5종 RMR · 에너지 보상 · 수면 분배 계산' : '신체 활동과 수면 회복 패턴 정리'}</strong></div>
+            <div class="build-stage" id="bs-2"><span>2</span><strong>${isPro ? '동적 에너지 밀도 & Alpert/IOC 가드 적용' : '무리가 없는 하루 식단 조합 구성'}</strong></div>
+            <div class="build-stage" id="bs-3"><span>3</span><strong>${isPro ? '11종 미량영양소 · 영양제 알람 연결' : '영양소 채움 상태 및 알람 준비'}</strong></div>
+          </div>
+        </div>`;
+    }
+  }
+
+  window.obNext = function (step) {
+    obStep = step;
+    renderOnboarding();
+  };
+  window.renderOnboarding = renderOnboarding;
+  window.toggleDraftAllergy = function (a) {
+    const idx = draftProfile.allergies.indexOf(a);
+    if (idx >= 0) draftProfile.allergies.splice(idx, 1);
+    else draftProfile.allergies.push(a);
+    renderOnboarding();
+  };
+
+  window.finishOnboardingBuild = function () {
+    obStep = 5;
+    renderOnboarding();
+    const fill = document.getElementById('ob-build-fill');
+    const b1 = document.getElementById('bs-1');
+    const b2 = document.getElementById('bs-2');
+    const b3 = document.getElementById('bs-3');
+
+    setTimeout(() => { if (b1) b1.classList.add('active'); if (fill) fill.style.width = '34%'; }, 40);
+    setTimeout(() => { if (b1) { b1.classList.remove('active'); b1.classList.add('done'); } if (b2) b2.classList.add('active'); if (fill) fill.style.width = '68%'; }, 420);
+    setTimeout(() => { if (b2) { b2.classList.remove('active'); b2.classList.add('done'); } if (b3) b3.classList.add('active'); if (fill) fill.style.width = '100%'; }, 820);
+    setTimeout(() => {
+      state.profile = JSON.parse(JSON.stringify(draftProfile));
+      state.track = draftTrack;
+      state.nutritionMode = draftNutritionMode;
+      state.onboarded = true;
+      state.activeTab = 'dashboard';
+      state.mealChecks = {};
+      state.portions = {};
+      ensurePlanSlots();
+      StorageAdapter.saveState(state);
+      const ob = document.getElementById('onboarding');
+      ob.classList.add('fade-out');
+      document.getElementById('app-shell').classList.remove('hidden');
+      renderApp();
+      setTimeout(() => ob.classList.add('hidden'), 320);
+      toast('맞춤 플랜 준비 완료!');
+    }, 1220);
+  };
+
+  /* =====================================================================
+   * 10. NAVIGATION & MAIN APP RENDERER
+   * ===================================================================== */
+  function getNavTabs() {
+    const base = [
+      { id: 'dashboard', label: '오늘 요약', short: '요약', icon: ICONS.home },
+      { id: 'meals', label: '식단', short: '식단', icon: ICONS.utensils },
+      { id: 'micro', label: '비타민·영양', short: '영양', icon: ICONS.leaf },
+      { id: 'alarms', label: '영양제 알람', short: '알람', icon: ICONS.bell },
+      { id: 'shopping', label: '장보기', short: '장보기', icon: ICONS.cart }
+    ];
+    if (state.track === 'pro') {
+      base.splice(3, 0, { id: 'adaptive', label: '대사·적응형 기록', short: '기록', icon: ICONS.chart });
+    }
+    return base;
+  }
+
+  window.switchTab = function (tabId) {
+    state.activeTab = tabId;
+    toggleDrawer(false);
+    saveAndRender();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  function renderApp() {
+    applyTheme();
+    ensurePlanSlots();
+    const isPro = state.track === 'pro';
+    document.getElementById('track-switch').setAttribute('data-active', isPro ? '1' : '0');
+    document.getElementById('sidebar-track-label').textContent = isPro ? '전문가 모드 · 전 엔진 공개' : '일반인 모드 · 자동 맞춤';
+    document.getElementById('ico-db').innerHTML = ICONS.db;
+    document.getElementById('ico-sliders').innerHTML = ICONS.sliders;
+
+    const tabs = getNavTabs();
+    if (!tabs.some(t => t.id === state.activeTab)) state.activeTab = 'dashboard';
+    const currentTab = tabs.find(t => t.id === state.activeTab) || tabs[0];
+    document.getElementById('page-title').textContent = currentTab.label;
+
+    document.getElementById('sidebar-nav').innerHTML = tabs.map(t =>
+      `<button class="nav-item ${t.id === state.activeTab ? 'active' : ''}" onclick="switchTab('${t.id}')">${t.icon}<span>${t.label}</span></button>`
+    ).join('');
+
+    // 하단 모바일 도크는 최대 5개 컴팩트 표시
+    const dockTabs = isPro ? [tabs[0], tabs[1], tabs[2], tabs[3], tabs[4]] : tabs;
+    document.getElementById('bottom-dock').innerHTML = dockTabs.map(t =>
+      `<button class="dock-btn ${t.id === state.activeTab ? 'active' : ''}" onclick="switchTab('${t.id}')">${t.icon}<span>${t.short}</span></button>`
+    ).join('');
+
+    const meta = computeMetabolism(state);
+    const tot = getTodayTotals();
+    const risk = analyzeRisks(meta, tot);
+    const main = document.getElementById('main-content');
+
+    if (state.activeTab === 'dashboard') main.innerHTML = viewDashboard(meta, tot, risk);
+    else if (state.activeTab === 'meals') main.innerHTML = viewMeals(meta, tot);
+    else if (state.activeTab === 'micro') main.innerHTML = viewMicro(meta, tot, risk);
+    else if (state.activeTab === 'adaptive') main.innerHTML = viewAdaptive(meta);
+    else if (state.activeTab === 'alarms') main.innerHTML = viewAlarms(tot);
+    else if (state.activeTab === 'shopping') main.innerHTML = viewShopping();
+  }
+
+  /* ---------- VIEW: DASHBOARD ---------- */
+  function viewDashboard(meta, tot, risk) {
+    const isPro = state.track === 'pro';
+    const calPct = Math.round((tot.kcal / meta.targetKcal) * 100);
+    const proPct = Math.round((tot.p / meta.targetP) * 100);
+    const alertCls = risk.status === 'over' ? 'alert-warn' : (risk.status === 'under' ? 'alert-danger' : (risk.status === 'warn' ? 'alert-warn' : 'alert-ok'));
+
+    const hero = `
+      <section class="hero-banner">
+        <div class="stack" style="gap:8px;">
+          <div class="row wrap">
+            <span class="badge ${isPro ? 'badge-indigo' : 'badge-teal'}">${isPro ? '전문가 모드' : '자동 맞춤 모드'}</span>
+            <span class="badge ${meta.sleep.tier === 'good' ? 'badge-teal' : (meta.sleep.tier === 'fair' ? 'badge-amber' : 'badge-terra')}">수면 ${meta.sleep.tierLabel} · ${meta.sleep.score}점</span>
+            <span class="badge badge-neutral">${state.nutritionMode === 'food' ? '자연식 균형' : '매크로 + 영양제'}</span>
+          </div>
+          <div style="font-size:24px;font-weight:800;letter-spacing:-0.03em;" class="tabular">
+            ${tot.kcal.toLocaleString()} <span style="font-size:15px;font-weight:500;color:var(--text-3);">/ ${meta.targetKcal.toLocaleString()} kcal</span>
+          </div>
+          <div class="row wrap" style="gap:14px;font-size:12.5px;color:var(--text-2);">
+            <span>탄수 <strong class="mono" style="color:var(--amber);">${tot.c}</strong>/${meta.targetC}g</span>
+            <span>단백 <strong class="mono" style="color:var(--teal);">${tot.p}</strong>/${meta.targetP}g</span>
+            <span>지방 <strong class="mono" style="color:var(--indigo);">${tot.f}</strong>/${meta.targetF}g</span>
+          </div>
+          <div class="row wrap" style="gap:8px;margin-top:4px;">
+            <div class="pill-switch" data-active="${state.nutritionMode === 'macro' ? '1' : '0'}">
+              <div class="pill-thumb"></div>
+              <button type="button" onclick="setNutritionMode('food')">자연식 균형</button>
+              <button type="button" onclick="setNutritionMode('macro')">매크로 + 영양제</button>
+            </div>
+            <button class="btn btn-sm" onclick="openBackupModal()">백업</button>
+          </div>
+        </div>
+        <div class="rings-row">
+          ${svgRing(calPct, risk.status === 'over' ? 'var(--amber)' : (risk.status === 'under' ? 'var(--terra)' : 'var(--teal)'), calPct + '%', '칼로리')}
+          ${svgRing(proPct, 'var(--teal)', proPct + '%', '단백질')}
+          ${svgRing(meta.sleep.score, meta.sleep.tier === 'poor' ? 'var(--terra)' : 'var(--indigo)', meta.sleep.score + '점', '수면 회복')}
+        </div>
+      </section>`;
+
+    const statusCard = `
+      <section class="alert-box ${alertCls}">
+        <div class="row-between wrap">
+          <strong style="font-size:14.5px;">${esc(risk.headline)}</strong>
+          <div class="row wrap">
+            <span class="subtle" style="font-size:11.5px;">빠른 테스트:</span>
+            <button class="btn btn-sm" onclick="runScenario('good')">잘 먹음</button>
+            <button class="btn btn-sm" onclick="runScenario('over')">조금 오바</button>
+            <button class="btn btn-sm" onclick="runScenario('under')">너무 적게</button>
+            <button class="btn btn-sm" onclick="runScenario('micro')">비타민 부족</button>
+          </div>
+        </div>
+        <div style="font-size:13px;color:var(--text-2);">${esc(risk.sub)}</div>
+        ${risk.warnings.length ? `<ul>${risk.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
+        ${risk.lowMicros.length ? `<div style="margin-top:6px;"><button class="btn btn-sm btn-primary" onclick="autoBoostTopDeficit()">부족한 ${esc(risk.lowMicros[0].label)} 바로 채우기</button></div>` : ''}
+      </section>`;
+
+    if (!isPro) {
+      // 일반인 버전: 전문 용어·공식명 완전 숨김, 직관적 체크 카드 중심
+      const slots = getActiveSlots();
+      const quickMeals = slots.map(sl => {
+        const m = MEAL_MAP[state.plan.slots[sl]];
+        const chk = state.mealChecks[sl] || '';
+        return `
+          <div class="meal-card ${chk === 'full' ? 'eaten-full' : (chk === 'half' ? 'eaten-half' : (chk === 'skip' ? 'eaten-skip' : ''))}">
+            <div class="row-between">
+              <div class="row">
+                <span class="badge badge-neutral">${sl}</span>
+                <strong>${esc(m.name)}</strong>
+              </div>
+              <span class="mono muted" style="font-size:12px;">${Math.round(m.kcal * (state.portions[sl] || 1))} kcal</span>
+            </div>
+            <div class="row wrap" style="gap:6px;">
+              <button class="btn btn-sm ${chk === 'full' ? 'btn-primary' : ''}" onclick="setMealCheck('${sl}','full')">먹었어요</button>
+              <button class="btn btn-sm ${chk === 'half' ? 'btn-primary' : ''}" onclick="setMealCheck('${sl}','half')">절반</button>
+              <button class="btn btn-sm ${chk === 'skip' ? 'btn-danger' : ''}" onclick="setMealCheck('${sl}','skip')">안 먹음</button>
+              <button class="btn btn-sm btn-ghost" onclick="openSwapModal('${sl}')">바꾸기</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      return `${hero}${statusCard}
+        <section class="card">
+          <div class="card-head">
+            <div><h3 class="card-title">오늘의 간편 식단 체크</h3><p class="card-sub">체크할 때마다 오늘 채워진 정도와 부족한 부분을 바로 계산해요.</p></div>
+            <button class="btn btn-sm" onclick="regeneratePlan(true)">전체 새로 추천</button>
+          </div>
+          <div class="grid-2">${quickMeals}</div>
+        </section>
+        <section class="grid-2">
+          <div class="card card-tight">
+            <div class="row-between">
+              <div><div class="card-title" style="font-size:13.5px;">내 컨디션 조정</div><div class="card-sub">잠을 못 잔 날은 수면 시간을 줄여 주세요.</div></div>
+              <strong class="mono">${state.profile.sleepHours}h</strong>
+            </div>
+            <input type="range" class="slider indigo" style="margin-top:10px;--pct:${((state.profile.sleepHours-4)/6)*100}%" min="4" max="10" step="0.5" value="${state.profile.sleepHours}" oninput="this.style.setProperty('--pct',((this.value-4)/6)*100+'%');this.previousElementSibling.lastElementChild.textContent=this.value+'h';" onchange="setProfileField('sleepHours',+this.value)" />
+          </div>
+          <div class="card card-tight">
+            <div class="row-between">
+              <div><div class="card-title" style="font-size:13.5px;">오늘 영양제 복용</div><div class="card-sub">${state.supplements.filter(s=>s.enabled&&s.takenToday).length} / ${state.supplements.filter(s=>s.enabled).length}개 챙김</div></div>
+              <button class="btn btn-sm" onclick="switchTab('alarms')">알람 보기</button>
+            </div>
+            <div class="row wrap" style="margin-top:8px;gap:6px;">
+              ${state.supplements.filter(s=>s.enabled).slice(0,4).map(s => `<button class="chip ${s.takenToday ? 'active' : ''}" onclick="toggleSuppTaken('${s.id}')">${s.takenToday ? '✓ ' : ''}${esc(s.name)}</button>`).join('')}
+            </div>
+          </div>
+        </section>`;
+    }
+
+    // 전문가 버전: 전 엔진 공개
+    return `${hero}${statusCard}
+      <section class="grid-4">
+        <div class="card card-tight k-metric"><span class="k-label">제지방량 / 체지방량</span><span class="k-val mono">${meta.ffmKg} / ${meta.fmKg}kg</span><span class="subtle" style="font-size:11px;">체지방률 ${meta.bfPct}% (${state.profile.bfMethod})</span></div>
+        <div class="card card-tight k-metric"><span class="k-label">적용 TDEE ${state.settings.adaptiveTdeeOverride ? '(실측)' : '(추정)'}</span><span class="k-val mono">${meta.tdee.toLocaleString()}</span><span class="subtle" style="font-size:11px;">보상 감쇠 -${meta.effCompPct}% 적용</span></div>
+        <div class="card card-tight k-metric"><span class="k-label">동적 에너지 밀도 E_kg</span><span class="k-val mono">${meta.eKg.toLocaleString()}</span><span class="subtle" style="font-size:11px;">지방 ${meta.fFm}% · 제지방 ${meta.fFfm}%</span></div>
+        <div class="card card-tight k-metric"><span class="k-label">에너지 가용성 (EA)</span><span class="k-val mono" style="color:${meta.eaRisk ? 'var(--terra)' : 'var(--teal)'};">${meta.ea}</span><span class="subtle" style="font-size:11px;">권고 하한 ${meta.eaThreshold} kcal/kg FFM</span></div>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div><h3 class="card-title">5종 RMR 공식 비교</h3><p class="card-sub">자동 분기: <b>${meta.autoFormula}</b> · 현재 적용: <b>${meta.activeFormula}</b></p></div>
+            <select class="select" style="width:auto;padding:4px 8px;font-size:12px;" onchange="setSettingField('rmrOverride',this.value)">
+              <option value="auto" ${state.settings.rmrOverride==='auto'?'selected':''}>자동 분기</option>
+              ${meta.formulas.map(f => `<option value="${f.key}" ${state.settings.rmrOverride===f.key?'selected':''}>${f.short}</option>`).join('')}
+            </select>
+          </div>
+          ${svgRmrBars(meta)}
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h3 class="card-title">TDEE 성분 분해 & 에너지 보상</h3><p class="card-sub">정적 추정 합계 ${meta.staticTdee.toLocaleString()} kcal (수면 NEAT ×${meta.sleep.neatFactor.toFixed(2)})</p></div>
+          </div>
+          ${svgTdeeBreakdown(meta)}
+          <div class="divider" style="margin:12px 0;"></div>
+          <div class="field">
+            <div class="row-between"><label>Pontzer 에너지 보상 계수 (유산소+감량 시)</label><strong class="mono">${state.settings.compensationPct}% (실효 -${meta.effCompPct}%)</strong></div>
+            <input type="range" class="slider amber" min="0" max="35" step="1" value="${state.settings.compensationPct}" style="--pct:${(state.settings.compensationPct/35)*100}%" oninput="this.style.setProperty('--pct',(this.value/35)*100+'%');this.previousElementSibling.lastElementChild.textContent=this.value+'%';" onchange="setSettingField('compensationPct',+this.value)" />
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <div class="row-between"><label>주당 목표 변화율 (${state.profile.goal === 'cut' ? '감량' : state.profile.goal === 'bulk' ? '증량' : '유지'})</label><strong class="mono">${meta.ratePct.toFixed(2)}% BW/주 (${meta.deltaKgPerWeek > 0 ? '+' : ''}${meta.deltaKgPerWeek}kg)</strong></div>
+            <input type="range" class="slider" min="0.15" max="1.3" step="0.05" value="${state.profile.weeklyRatePct}" style="--pct:${((state.profile.weeklyRatePct-0.15)/1.15)*100}%" oninput="this.style.setProperty('--pct',((this.value-0.15)/1.15)*100+'%');this.previousElementSibling.lastElementChild.textContent=Number(this.value).toFixed(2)+'% BW/주';" onchange="setProfileField('weeklyRatePct',+this.value)" />
+          </div>
+          ${meta.alpertExceeded ? `<div class="alert-box alert-danger" style="margin-top:10px;padding:9px 11px;font-size:12px;">⚠ <b>Alpert 이론 상한 경고:</b> 일일 적자(${meta.actualDeficit} kcal)가 지방 동원 참고치(${meta.alpertCap} kcal)를 초과했습니다.</div>` : ''}
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h3 class="card-title">Hall(2011) 스타일 16주 비선형 체중 예측</h3><p class="card-sub">실선: 대사 적응 반영(1kg당 ~24 kcal/일) · 점선: 선형 단순 예측</p></div>
+          <button class="btn btn-sm" onclick="switchTab('adaptive')">적응형 기록 보기</button>
+        </div>
+        ${svgProjectionChart(meta.projection)}
+      </section>`;
+  }
+
+  /* ---------- VIEW: MEALS ---------- */
+  function viewMeals(meta, tot) {
+    const isPro = state.track === 'pro';
+    const slots = getActiveSlots();
+    const cards = slots.map(sl => {
+      const m = MEAL_MAP[state.plan.slots[sl]];
+      const mult = state.portions[sl] || 1;
+      const kcal = Math.round(m.kcal * mult);
+      const c = Math.round(m.c * mult), p = Math.round(m.p * mult), f = Math.round(m.f * mult);
+      const sumCal = Math.max(1, c * 4 + p * 4 + f * 9);
+      const chk = state.mealChecks[sl] || '';
+      const locked = !!state.lockedMeals[sl];
+      const tileBg = m.color === 'teal' ? 'var(--teal-soft)' : (m.color === 'indigo' ? 'var(--indigo-soft)' : 'var(--amber-soft)');
+      const tileFg = m.color === 'teal' ? 'var(--teal)' : (m.color === 'indigo' ? 'var(--indigo)' : 'var(--amber)');
+      return `
+        <article class="meal-card ${chk === 'full' ? 'eaten-full' : (chk === 'half' ? 'eaten-half' : (chk === 'skip' ? 'eaten-skip' : ''))}">
+          <div class="row-between">
+            <div class="row" style="min-width:0;">
+              <div class="meal-tile" style="background:${tileBg};color:${tileFg};">${sl[0]}</div>
+              <div style="min-width:0;">
+                <div class="row" style="gap:6px;"><span class="badge badge-neutral">${sl}</span><span class="subtle" style="font-size:11.5px;">${m.style}</span></div>
+                <div style="font-weight:750;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(m.name)}</div>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div class="mono" style="font-weight:800;">${kcal} kcal</div>
+              <div class="subtle" style="font-size:11px;">${m.cost.toLocaleString()}원</div>
+            </div>
+          </div>
+          <div class="macro-ribbon">
+            <div class="macro-seg-c" style="width:${(c*4/sumCal)*100}%"></div>
+            <div class="macro-seg-p" style="width:${(p*4/sumCal)*100}%"></div>
+            <div class="macro-seg-f" style="width:${(f*9/sumCal)*100}%"></div>
+          </div>
+          <div class="row-between wrap" style="font-size:12px;">
+            <span class="muted">탄 <strong class="mono">${c}g</strong> · 단 <strong class="mono">${p}g</strong> · 지 <strong class="mono">${f}g</strong></span>
+            <div class="stepper">
+              <button onclick="stepPortion('${sl}',-0.1)">−</button>
+              <span class="mono">${mult.toFixed(1)}×</span>
+              <button onclick="stepPortion('${sl}',0.1)">+</button>
+            </div>
+          </div>
+          <div class="row-between wrap" style="gap:6px;">
+            <div class="row wrap" style="gap:4px;">
+              <button class="btn btn-sm ${chk === 'full' ? 'btn-primary' : ''}" onclick="setMealCheck('${sl}','full')">먹음</button>
+              <button class="btn btn-sm ${chk === 'half' ? 'btn-primary' : ''}" onclick="setMealCheck('${sl}','half')">절반</button>
+              <button class="btn btn-sm ${chk === 'skip' ? 'btn-danger' : ''}" onclick="setMealCheck('${sl}','skip')">패스</button>
+            </div>
+            <div class="row" style="gap:4px;">
+              <button class="btn btn-sm btn-ghost" onclick="toggleLock('${sl}')">${locked ? '🔒' : '🔓'}</button>
+              <button class="btn btn-sm" onclick="openSwapModal('${sl}')">교체</button>
+              <button class="btn btn-sm btn-ghost" onclick="openRecipeModal('${m.id}')">레시피</button>
+            </div>
+          </div>
+        </article>`;
+    }).join('');
+
+    const proAddForm = isPro ? `
+      <section class="card">
+        <div class="card-head">
+          <div><h3 class="card-title">직접 식단 추가 → 남은 끼니 자동 보정</h3><p class="card-sub">예상 밖 외식·간식을 입력하면 잠그지 않은 남은 끼니를 자동으로 조절합니다.</p></div>
+          <div class="pill-switch" data-active="${state.settings.proReactMode === 'swap' ? '1' : '0'}">
+            <div class="pill-thumb"></div>
+            <button type="button" onclick="setSettingField('proReactMode','scale')">분량 보정</button>
+            <button type="button" onclick="setSettingField('proReactMode','swap')">메뉴 교체</button>
+          </div>
+        </div>
+        <div class="grid-4" style="grid-template-columns:1.5fr repeat(3,1fr);">
+          <div class="field"><label>음식명</label><input id="cm-name" class="input" placeholder="예: 카페라떼 / 떡볶이" /></div>
+          <div class="field"><label>칼로리</label><input id="cm-kcal" class="input tabular" type="number" placeholder="320" /></div>
+          <div class="field"><label>단백질(g)</label><input id="cm-p" class="input tabular" type="number" placeholder="12" /></div>
+          <div class="field"><label>탄/지 대략</label><button class="btn btn-primary" style="width:100%;height:36px;" onclick="submitCustomMeal()">추가 & 보정</button></div>
+        </div>
+        ${state.customMealsToday.length ? `
+          <div class="row wrap" style="margin-top:10px;gap:6px;">
+            ${state.customMealsToday.map(cm => `<span class="badge badge-indigo">${esc(cm.name)} ${cm.kcal}kcal <button style="border:none;background:none;cursor:pointer;color:inherit;font-weight:800;" onclick="removeCustomMeal('${cm.id}')">×</button></span>`).join('')}
+          </div>` : ''}
+      </section>` : '';
+
+    return `
+      <section class="card card-tight row-between wrap">
+        <div class="row wrap" style="gap:10px;">
+          <strong class="mono">${tot.planKcal.toLocaleString()} kcal</strong>
+          <span class="muted" style="font-size:12.5px;">목표 ${meta.targetKcal.toLocaleString()} · 예상 비용 ${tot.cost.toLocaleString()}원</span>
+        </div>
+        <div class="row wrap">
+          <div class="pill-switch" data-active="${state.nutritionMode === 'macro' ? '1' : '0'}">
+            <div class="pill-thumb"></div>
+            <button type="button" onclick="setNutritionMode('food')">자연식</button>
+            <button type="button" onclick="setNutritionMode('macro')">매크로+영양제</button>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="regeneratePlan(true)">랜덤 재구성</button>
+        </div>
+      </section>
+      ${proAddForm}
+      <section class="grid-2">${cards}</section>`;
+  }
+
+  /* ---------- VIEW: MICRONUTRIENTS ---------- */
+  function viewMicro(meta, tot, risk) {
+    const view = state.settings.microView || 'ring';
+    const bodyHtml = view === 'ring'
+      ? `<div class="micro-grid">${tot.microSummary.map(m => {
+          const col = m.totalPct >= 90 ? 'var(--teal)' : (m.totalPct >= 65 ? 'var(--amber)' : 'var(--terra)');
+          return `<div class="micro-cell">
+            ${svgRing(m.totalPct, col, m.totalPct + '%', '', 62)}
+            <div style="font-weight:700;font-size:12px;">${m.label}</div>
+            <div class="subtle mono" style="font-size:10.5px;">${m.total}/${m.target}${m.unit}</div>
+          </div>`;
+        }).join('')}</div>`
+      : `<div class="stack" style="gap:10px;">${tot.microSummary.map(m => {
+          const fW = clamp((m.food / m.target) * 100, 0, 100);
+          const sW = clamp((m.supp / m.target) * 100, 0, Math.max(0, 100 - fW));
+          return `<div class="bar-row">
+            <span style="font-weight:600;">${m.label}</span>
+            <div class="bar-track"><div class="bar-fill-food" style="width:${fW}%"></div><div class="bar-fill-supp" style="width:${sW}%"></div></div>
+            <span class="mono" style="text-align:right;color:${m.totalPct<70?'var(--terra)':'var(--text-2)'};font-weight:700;">${m.totalPct}%</span>
+          </div>`;
+        }).join('')}
+        <div class="row wrap" style="gap:12px;font-size:11.5px;margin-top:4px;">
+          <span class="row" style="gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--teal);display:inline-block;"></span>식단 섭취</span>
+          <span class="row" style="gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--indigo);display:inline-block;"></span>영양제 보충</span>
+        </div></div>`;
+
+    const deficits = tot.microSummary.filter(m => m.totalPct < 85).sort((a, b) => a.totalPct - b.totalPct).slice(0, 3);
+    return `
+      <section class="card">
+        <div class="card-head">
+          <div><h3 class="card-title">11종 비타민 · 미네랄 충족률</h3><p class="card-sub">식단과 활성 영양제 합산 기준입니다.</p></div>
+          <div class="pill-switch" data-active="${view === 'bar' ? '1' : '0'}">
+            <div class="pill-thumb"></div>
+            <button type="button" onclick="setSettingField('microView','ring')">링 보기</button>
+            <button type="button" onclick="setSettingField('microView','bar')">막대 보기</button>
+          </div>
+        </div>
+        ${bodyHtml}
+      </section>
+      <section class="card">
+        <div class="card-head">
+          <div><h3 class="card-title">부족 TOP 3 & 보충 가이드</h3><p class="card-sub">영양소 부족이 오래 가면 피로감·회복 지연·정체기가 쉽게 찾아와요.</p></div>
+          <button class="btn btn-sm" onclick="switchTab('alarms')">영양제 알람 탭</button>
+        </div>
+        ${deficits.length ? `<div class="grid-3">${deficits.map(d => `
+          <div class="card card-tight stack" style="gap:8px;background:var(--bg-subtle);">
+            <div class="row-between"><strong>${d.label}</strong><span class="badge badge-terra">${d.totalPct}%</span></div>
+            <p class="muted" style="font-size:12px;margin:0;">${d.risk}</p>
+            <button class="btn btn-sm btn-primary" onclick="addPresetSupplement('${d.key}')">+ 영양제 알람에 추가</button>
+          </div>`).join('')}</div>` : `<div class="alert-box alert-ok"><strong>좋아요!</strong> 모든 핵심 비타민·미네랄이 85% 이상 채워졌어요.</div>`}
+      </section>`;
+  }
+
+  /* ---------- VIEW: ADAPTIVE TDEE (PRO) ---------- */
+  function viewAdaptive(meta) {
+    const ad = meta.adaptive;
+    const last = state.logs[state.logs.length - 1] || { weight: state.profile.weightKg, kcalIn: meta.targetKcal, sleepH: state.profile.sleepHours };
+    return `
+      <section class="grid-3">
+        <div class="card card-tight k-metric"><span class="k-label">추세 기반 실측 TDEE</span><span class="k-val mono" style="color:var(--indigo);">${ad.estimated.toLocaleString()} kcal</span><span class="subtle" style="font-size:11px;">초기 추정 대비 ${ad.delta >= 0 ? '+' : ''}${ad.delta} kcal</span></div>
+        <div class="card card-tight k-metric"><span class="k-label">최근 14일 체중 기울기</span><span class="k-val mono">${ad.slopePerWeek > 0 ? '+' : ''}${ad.slopePerWeek || 0} kg/주</span><span class="subtle" style="font-size:11px;">평균 섭취 ${ad.avgIn || meta.targetKcal} kcal/일</span></div>
+        <div class="card card-tight k-metric"><span class="k-label">수면 노이즈 감지</span><span class="k-val mono" style="color:${ad.sleepNoiseDays ? 'var(--amber)' : 'var(--teal)'};">${ad.sleepNoiseDays || 0}일</span><span class="subtle" style="font-size:11px;">5.8h 미만 수분정체 가중치 감쇠</span></div>
+      </section>
+      <section class="card">
+        <div class="card-head">
+          <div><h3 class="card-title">EWMA 추세 체중 & 수면 노이즈 (최근 ${ad.days}일)</h3><p class="card-sub">보라선: 수면 감쇠 이동평균 · 노란 점: 수면 부족일</p></div>
+          <div class="row wrap">
+            ${state.settings.adaptiveTdeeOverride ? `<button class="btn btn-sm" onclick="applyAdaptiveTdee(null)">고정 해제</button>` : ''}
+            <button class="btn btn-sm btn-indigo" onclick="applyAdaptiveTdee(${ad.estimated})">실측 TDEE 적용</button>
+          </div>
+        </div>
+        ${svgAdaptiveChart(ad.series)}
+      </section>
+      <section class="card">
+        <h3 class="card-title" style="margin-bottom:10px;">오늘 기록 추가 (체중 · 섭취 · 수면)</h3>
+        <div class="grid-4">
+          <div class="field"><label>체중 (kg)</label><input id="log-w" class="input tabular" type="number" step="0.1" value="${last.weight}" /></div>
+          <div class="field"><label>섭취 (kcal)</label><input id="log-k" class="input tabular" type="number" step="10" value="${last.kcalIn}" /></div>
+          <div class="field"><label>수면 (시간)</label><input id="log-s" class="input tabular" type="number" step="0.1" value="${last.sleepH}" /></div>
+          <div class="field"><label>&nbsp;</label><button class="btn btn-primary" style="height:36px;" onclick="addDailyLog()">기록 저장</button></div>
+        </div>
+        <div class="table-wrap" style="margin-top:12px;">
+          <table class="clean-table">
+            <thead><tr><th>날짜</th><th>체중(kg)</th><th>EWMA</th><th>섭취(kcal)</th><th>수면(h)</th><th>상태</th></tr></thead>
+            <tbody>
+              ${[...ad.series].reverse().slice(0, 8).map(r => `<tr>
+                <td class="mono">${r.date}</td><td class="mono">${r.weight.toFixed(2)}</td><td class="mono">${r.ewma.toFixed(2)}</td>
+                <td class="mono">${r.kcalIn}</td><td class="mono">${r.sleepH}</td>
+                <td>${r.noiseFlag ? '<span class="badge badge-amber">수분 노이즈</span>' : '<span class="badge badge-teal">정상</span>'}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </section>`;
+  }
+
+  /* ---------- VIEW: SUPPLEMENT ALARMS ---------- */
+  function viewAlarms(tot) {
+    const takenCount = state.supplements.filter(s => s.enabled && s.takenToday).length;
+    const enabledCount = state.supplements.filter(s => s.enabled).length;
+    const notifPerm = ('Notification' in window) ? Notification.permission : 'unsupported';
+
+    return `
+      <section class="card card-tight row-between wrap">
+        <div>
+          <div class="row"><strong style="font-size:15px;">오늘 복용 현황</strong><span class="badge badge-teal">${takenCount} / ${enabledCount} 완료</span></div>
+          <div class="subtle" style="font-size:12px;margin-top:2px;">백그라운드(잠금화면) 알람은 캘린더(.ics)로 내보내면 iOS/안드로이드 모두 안정적으로 울려요.</div>
+        </div>
+        <div class="row wrap">
+          <button class="btn btn-sm" onclick="playChime();toast('차임 소리를 테스트했어요.')">알람음 테스트</button>
+          <button class="btn btn-sm btn-primary" onclick="exportSupplementICS()">.ics 캘린더 등록</button>
+          ${notifPerm !== 'granted' && notifPerm !== 'unsupported' ? `<button class="btn btn-sm" onclick="requestNotifPerm()">알림 허용</button>` : ''}
+        </div>
+      </section>
+
+      <section class="stack">
+        ${state.supplements.map(s => `
+          <div class="supp-row ${s.takenToday ? 'taken' : ''}">
+            <div class="row" style="min-width:0;flex:1;">
+              <input type="checkbox" style="width:18px;height:18px;accent-color:var(--teal);cursor:pointer;" ${s.takenToday ? 'checked' : ''} onchange="toggleSuppTaken('${s.id}')" />
+              <div style="min-width:0;">
+                <div class="row wrap" style="gap:6px;">
+                  <strong style="${s.takenToday ? 'text-decoration:line-through;color:var(--text-3);' : ''}">${esc(s.name)}</strong>
+                  <span class="badge badge-indigo mono">${esc(s.time)}</span>
+                  ${!s.enabled ? '<span class="badge badge-neutral">꺼짐</span>' : ''}
+                </div>
+                <div class="muted" style="font-size:12px;">${esc(s.dose)}${s.note ? ' · ' + esc(s.note) : ''}</div>
+              </div>
+            </div>
+            <div class="row" style="gap:4px;">
+              <button class="btn btn-sm btn-ghost" onclick="toggleSuppEnabled('${s.id}')">${s.enabled ? '끄기' : '켜기'}</button>
+              <button class="btn btn-sm btn-ghost" style="color:var(--terra);" onclick="deleteSupplement('${s.id}')">삭제</button>
+            </div>
+          </div>`).join('')}
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h3 class="card-title">새 영양제 알람 등록</h3><p class="card-sub">자주 쓰는 추천 항목을 누르면 자동으로 채워져요.</p></div>
+        </div>
+        <div class="chip-group" style="margin-bottom:12px;">
+          ${['multi','vitD','omega3','magnesium','vitC','iron','calcium','zinc','fiber'].map(k =>
+            `<button type="button" class="chip" onclick="addPresetSupplement('${k}')">+ ${SUPP_PRESETS[k].name}</button>`
+          ).join('')}
+        </div>
+        <div class="grid-4">
+          <div class="field"><label>영양제명</label><input id="sp-name" class="input" placeholder="예: 비타민 B콤플렉스" /></div>
+          <div class="field"><label>용량</label><input id="sp-dose" class="input" placeholder="예: 1정" /></div>
+          <div class="field"><label>알람 시간</label><input id="sp-time" class="input mono" type="time" value="09:00" /></div>
+          <div class="field"><label>복용 메모</label><input id="sp-note" class="input" placeholder="예: 식후 즉시" /></div>
+        </div>
+        <div style="margin-top:10px;text-align:right;">
+          <button class="btn btn-primary" onclick="submitNewSupplement()">알람 추가</button>
+        </div>
+      </section>`;
+  }
+
+  /* ---------- VIEW: SHOPPING ---------- */
+  function viewShopping() {
+    const slots = getActiveSlots();
+    const mult = state.settings.shopRange === 'week' ? 7 : 1;
+    const ingMap = {};
+    slots.forEach(sl => {
+      const m = MEAL_MAP[state.plan.slots[sl]];
+      if (!m) return;
+      m.ingredients.forEach(ing => { ingMap[ing] = (ingMap[ing] || 0) + mult; });
+    });
+    const foodItems = Object.entries(ingMap).map(([name, cnt]) => ({ key: 'f_' + name, name: mult > 1 ? `${name} (×${cnt}회분)` : name, cat: '식재료' }));
+    const suppItems = state.supplements.filter(s => s.enabled).map(s => ({ key: 's_' + s.id, name: `${s.name} (${s.dose})`, cat: '영양제' }));
+    const customItems = (state.shoppingCustom || []).map((t, i) => ({ key: 'c_' + i, name: t, cat: '직접 추가', idx: i }));
+    const groups = [
+      { title: '식단 재료', items: foodItems },
+      { title: '영양제 체크', items: suppItems },
+      { title: '직접 추가', items: customItems }
+    ];
+
+    return `
+      <section class="card card-tight row-between wrap">
+        <div class="pill-switch" data-active="${state.settings.shopRange === 'week' ? '1' : '0'}">
+          <div class="pill-thumb"></div>
+          <button type="button" onclick="setSettingField('shopRange','day')">오늘 기준</button>
+          <button type="button" onclick="setSettingField('shopRange','week')">주간(×7)</button>
+        </div>
+        <div class="row wrap">
+          <button class="btn btn-sm" onclick="copyShoppingList()">목록 복사</button>
+          <button class="btn btn-sm btn-ghost" onclick="resetShopChecked()">체크 초기화</button>
+        </div>
+      </section>
+      <section class="card card-tight row">
+        <input id="shop-add-input" class="input" placeholder="장볼 항목 직접 추가 (예: 저당 소스, 키친타월)" onkeydown="if(event.key==='Enter') addShoppingCustom()" />
+        <button class="btn btn-primary" onclick="addShoppingCustom()">추가</button>
+      </section>
+      ${groups.map(g => g.items.length ? `
+        <section class="card">
+          <h3 class="card-title" style="margin-bottom:10px;">${g.title} (${g.items.length})</h3>
+          <div class="stack" style="gap:6px;">
+            ${g.items.map(it => {
+              const chk = !!state.shoppingChecked[it.key];
+              return `<label class="check-item ${chk ? 'checked' : ''}">
+                <div class="row"><input type="checkbox" style="width:16px;height:16px;accent-color:var(--teal);" ${chk ? 'checked' : ''} onchange="setShopChecked('${esc(it.key)}',this.checked)" /><span class="item-name">${esc(it.name)}</span></div>
+                ${it.cat === '직접 추가' ? `<button type="button" class="btn btn-sm btn-ghost" onclick="event.preventDefault();delShopCustom(${it.idx})">삭제</button>` : ''}
+              </label>`;
+            }).join('')}
+          </div>
+        </section>` : '').join('')}`;
+  }
+
+  /* =====================================================================
+   * 11. MODALS & USER ACTIONS
+   * ===================================================================== */
+  window.setNutritionMode = function (mode) {
+    state.nutritionMode = mode;
+    saveAndRender();
+    toast(mode === 'food' ? '자연식 균형 우선 모드로 전환했어요.' : '매크로 집중 + 영양제 보충 모드로 전환했어요.');
+  };
+  window.setMealCheck = function (slot, status) {
+    if (state.mealChecks[slot] === status) delete state.mealChecks[slot];
+    else state.mealChecks[slot] = status;
+    saveAndRender();
+  };
+  window.stepPortion = function (slot, delta) {
+    state.portions[slot] = +clamp((state.portions[slot] || 1) + delta, 0.6, 1.5).toFixed(1);
+    saveAndRender();
+  };
+  window.toggleLock = function (slot) {
+    state.lockedMeals[slot] = !state.lockedMeals[slot];
+    saveAndRender();
+  };
+  window.runScenario = function (type) {
+    const slots = getActiveSlots();
+    state.customMealsToday = [];
+    if (type === 'good') {
+      slots.forEach(sl => { state.mealChecks[sl] = 'full'; });
+      toast('테스트: 오늘 계획대로 모두 섭취한 상태예요.');
+    } else if (type === 'over') {
+      slots.forEach(sl => { state.mealChecks[sl] = 'full'; });
+      state.customMealsToday.push({ id: 'demo_over', name: '야식 치킨 반마리', kcal: 620, c: 24, p: 38, f: 42 });
+      toast('테스트: 목표보다 조금 오바한 상태를 시뮬레이션했어요.');
+    } else if (type === 'under') {
+      slots.forEach((sl, i) => { state.mealChecks[sl] = i === 0 ? 'half' : 'skip'; });
+      toast('테스트: 너무 적게 먹은 상태를 시뮬레이션했어요.');
+    } else if (type === 'micro') {
+      slots.forEach((sl, i) => { state.mealChecks[sl] = i === 0 ? 'full' : 'skip'; });
+      state.customMealsToday.push({ id: 'demo_micro', name: '흰빵 + 설탕커피', kcal: 820, c: 120, p: 14, f: 30 });
+      toast('테스트: 칼로리는 높은데 비타민·미네랄이 빈 상태예요.');
+    }
+    saveAndRender();
+  };
+  window.autoBoostTopDeficit = function () {
+    const meta = computeMetabolism(state);
+    const tot = getTodayTotals();
+    const risk = analyzeRisks(meta, tot);
+    if (!risk.lowMicros.length) return;
+    addPresetSupplement(risk.lowMicros[0].key);
+  };
+  window.openSwapModal = function (slot) {
+    const curId = state.plan.slots[slot];
+    const options = MEALS.filter(m => m.slot === slot && isMealSafe(m));
+    showModal(`
+      <div class="row-between"><h3 style="margin:0;">${slot} 메뉴 교체</h3><button class="btn btn-sm btn-ghost" onclick="closeModal()">닫기</button></div>
+      <div class="stack" style="gap:8px;">
+        ${options.map(m => `
+          <div class="row-between" style="padding:10px 12px;border:1px solid ${m.id===curId?'var(--teal)':'var(--border)'};border-radius:10px;background:${m.id===curId?'var(--teal-soft)':'var(--bg-subtle)'};">
+            <div>
+              <strong>${esc(m.name)}</strong>
+              <div class="subtle mono" style="font-size:11.5px;">${m.kcal} kcal · 탄 ${m.c} · 단 ${m.p} · 지 ${m.f} · ${m.cost.toLocaleString()}원</div>
+            </div>
+            <button class="btn btn-sm ${m.id===curId?'btn-ghost':'btn-primary'}" onclick="selectSwapMeal('${slot}','${m.id}')">${m.id===curId?'현재':'선택'}</button>
+          </div>`).join('')}
+      </div>`);
+  };
+  window.openRecipeModal = function (id) {
+    const m = MEAL_MAP[id];
+    if (!m) return;
+    showModal(`
+      <div class="row-between"><h3 style="margin:0;">${esc(m.name)}</h3><button class="btn btn-sm btn-ghost" onclick="closeModal()">닫기</button></div>
+      <div class="row wrap"><span class="badge badge-teal">${m.slot}</span><span class="badge badge-neutral">${m.style}</span><span class="badge badge-amber">${m.kcal} kcal</span></div>
+      <div><strong>재료</strong><p class="muted" style="margin:4px 0 0;">${m.ingredients.map(esc).join(', ')}</p></div>
+      <div><strong>간단 조리법</strong><p style="margin:4px 0 0;">${esc(m.recipe)}</p></div>
+      <div class="subtle" style="font-size:12px;">알레르기 항목: ${m.allergens.length ? m.allergens.join(', ') : '없음'}</div>`);
+  };
+  window.submitCustomMeal = function () {
+    const name = (document.getElementById('cm-name').value || '').trim() || '직접 입력 식사';
+    const kcal = Math.max(0, +document.getElementById('cm-kcal').value || 0);
+    const p = Math.max(0, +document.getElementById('cm-p').value || 0);
+    if (!kcal) return toast('칼로리를 입력해 주세요.');
+    const rem = Math.max(0, kcal - p * 4);
+    const c = Math.round((rem * 0.55) / 4);
+    const f = Math.round((rem * 0.45) / 9);
+    addCustomMeal(name, kcal, c, p, f, state.settings.proReactMode);
+  };
+  window.removeCustomMeal = function (id) {
+    state.customMealsToday = state.customMealsToday.filter(x => x.id !== id);
+    saveAndRender();
+  };
+  window.addDailyLog = function () {
+    const w = +document.getElementById('log-w').value;
+    const k = +document.getElementById('log-k').value;
+    const s = +document.getElementById('log-s').value;
+    if (!w || !k) return toast('체중과 섭취 칼로리를 입력해 주세요.');
+    const today = new Date().toISOString().slice(0, 10);
+    const idx = state.logs.findIndex(x => x.date === today);
+    const entry = { date: today, weight: w, kcalIn: k, sleepH: s || 7, sleepQ: s < 5.8 ? 2 : 4 };
+    if (idx >= 0) state.logs[idx] = entry; else state.logs.push(entry);
+    state.profile.weightKg = w;
+    saveAndRender();
+    toast('오늘 기록을 저장했어요.');
+  };
+  window.toggleSuppTaken = function (id) {
+    const s = state.supplements.find(x => x.id === id);
+    if (s) s.takenToday = !s.takenToday;
+    saveAndRender();
+  };
+  window.toggleSuppEnabled = function (id) {
+    const s = state.supplements.find(x => x.id === id);
+    if (s) s.enabled = !s.enabled;
+    saveAndRender();
+  };
+  window.deleteSupplement = function (id) {
+    state.supplements = state.supplements.filter(x => x.id !== id);
+    saveAndRender();
+    toast('영양제 알람을 삭제했어요.');
+  };
+  window.addPresetSupplement = function (key) {
+    const p = SUPP_PRESETS[key];
+    if (!p) return;
+    if (state.supplements.some(s => s.name === p.name)) return toast(`${p.name}은(는) 이미 등록되어 있어요.`);
+    state.supplements.push({
+      id: 'sup_' + Date.now() + '_' + key,
+      name: p.name, dose: p.dose, time: p.time, note: p.note,
+      enabled: true, takenToday: false, days: [0,1,2,3,4,5,6], boosts: { ...p.boosts }
+    });
+    saveAndRender();
+    toast(`${p.name} 알람을 추가했어요.`);
+  };
+  window.submitNewSupplement = function () {
+    const name = (document.getElementById('sp-name').value || '').trim();
+    const dose = (document.getElementById('sp-dose').value || '').trim() || '1정';
+    const time = document.getElementById('sp-time').value || '09:00';
+    const note = (document.getElementById('sp-note').value || '').trim();
+    if (!name) return toast('영양제 이름을 입력해 주세요.');
+    state.supplements.push({ id: 'sup_' + Date.now(), name, dose, time, note, enabled: true, takenToday: false, days: [0,1,2,3,4,5,6], boosts: {} });
+    saveAndRender();
+    toast(`${name} 알람을 등록했어요.`);
+  };
+  window.requestNotifPerm = async function () {
+    try {
+      const r = await Notification.requestPermission();
+      toast(r === 'granted' ? '알림이 허용됐어요.' : '알림 권한이 거부됐어요. (.ics 내보내기를 권장해요)');
+      renderApp();
+    } catch {}
+  };
+  function openAlarmAlertModal(sup) {
+    showModal(`
+      <h3 style="margin:0;">💊 영양제 복용 시간이에요</h3>
+      <p style="margin:0;font-size:15px;"><strong>${esc(sup.name)}</strong> (${esc(sup.dose)})<br/><span class="muted">${esc(sup.note || '')}</span></p>
+      <div class="row wrap" style="justify-content:flex-end;">
+        <button class="btn" onclick="snoozeSupp('${sup.id}')">10분 스누즈</button>
+        <button class="btn btn-primary" onclick="toggleSuppTaken('${sup.id}');closeModal();toast('복용 완료!');">먹었어요</button>
+      </div>`);
+  }
+  window.addShoppingCustom = function () {
+    const inp = document.getElementById('shop-add-input');
+    const v = (inp.value || '').trim();
+    if (!v) return;
+    state.shoppingCustom.push(v);
+    inp.value = '';
+    saveAndRender();
+  };
+  window.copyShoppingList = async function () {
+    const slots = getActiveSlots();
+    const mult = state.settings.shopRange === 'week' ? 7 : 1;
+    const ingMap = {};
+    slots.forEach(sl => {
+      const m = MEAL_MAP[state.plan.slots[sl]];
+      if (m) m.ingredients.forEach(i => { ingMap[i] = (ingMap[i] || 0) + mult; });
+    });
+    const lines = [
+      `[한끼핏 장보기 - ${mult === 7 ? '주간' : '오늘'}]`,
+      ...Object.entries(ingMap).map(([k, v]) => `- ${k}${mult > 1 ? ' (×' + v + ')' : ''}`),
+      ...state.supplements.filter(s => s.enabled).map(s => `- [영양제] ${s.name} (${s.dose})`),
+      ...(state.shoppingCustom || []).map(c => `- ${c}`)
+    ];
+    try { await navigator.clipboard.writeText(lines.join('\n')); toast('장보기 목록을 복사했어요.'); }
+    catch { toast('복사 권한이 없어 실패했어요.'); }
+  };
+
+  window.openBackupModal = function () {
+    toggleDrawer(false);
+    const backend = StorageAdapter.getBackendName();
+    showModal(`
+      <div class="row-between"><h3 style="margin:0;">저장소 & 수동 백업</h3><button class="btn btn-sm btn-ghost" onclick="closeModal()">닫기</button></div>
+      <div class="card card-tight" style="background:var(--bg-subtle);">
+        <div class="subtle" style="font-size:11.5px;">현재 저장 방식</div>
+        <div style="font-weight:700;margin-top:2px;">${esc(backend)}</div>
+        <div class="muted" style="font-size:12px;margin-top:4px;">기록은 외부 서버로 전송되지 않습니다. 기기 변경이나 브라우저 캐시 정리 전에는 꼭 백업 파일을 저장해 두세요.</div>
+      </div>
+      <div class="stack" style="gap:8px;">
+        <button class="btn btn-primary btn-lg" onclick="handleExportBackup()">JSON 백업 파일 내보내기 / 공유</button>
+        <button class="btn btn-lg" onclick="triggerImportJson()">JSON 백업 파일 불러오기 (복원)</button>
+        <button class="btn btn-danger btn-sm" style="margin-top:6px;" onclick="handleResetAll()">모든 로컬 데이터 초기화</button>
+      </div>
+      <div class="subtle" style="font-size:11px;">마지막 저장: ${state.updatedAt ? state.updatedAt.replace('T', ' ').slice(0, 16) : '방금'} · 스키마 v${SCHEMA_VERSION}</div>`);
+  };
+
+  window.handleExportBackup = async function () {
+    try {
+      const res = await StorageAdapter.exportBackup(state);
+      if (res.method !== 'canceled') toast(`백업 완료 (${res.fileName})`);
+    } catch (e) { toast('백업 중 오류가 발생했어요.'); }
+  };
+  window.triggerImportJson = function () {
+    const inp = document.getElementById('json-import-input');
+    inp.value = '';
+    inp.click();
+  };
+  window.handleResetAll = async function () {
+    if (!confirm('기기 안의 모든 식단·영양제·기록이 삭제됩니다. 계속할까요?')) return;
+    await StorageAdapter.clearAll();
+    state = createDefaultState();
+    closeModal();
+    reopenOnboarding();
+    toast('데이터를 초기화했어요.');
+  };
+
+  document.getElementById('json-import-input').addEventListener('change', async (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    try {
+      const restored = await StorageAdapter.importBackupFile(file);
+      state = restored;
+      state.onboarded = true;
+      await StorageAdapter.saveState(state);
+      closeModal();
+      document.getElementById('onboarding').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      renderApp();
+      toast('백업 파일을 성공적으로 복원했어요!');
+    } catch (err) {
+      toast(err.message || '복원에 실패했어요.');
+    }
+  });
+
+  /* =====================================================================
+   * 12. BOOTSTRAP & SERVICE WORKER (WEB ONLY, SKIP INSIDE CAPACITOR)
+   * ===================================================================== */
+  function registerServiceWorker() {
+    if (isCapacitorNative()) return;
+    if (!('serviceWorker' in navigator)) return;
+    const proto = location.protocol;
+    if (proto !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  async function init() {
+    const loaded = await StorageAdapter.loadState();
+    if (loaded) state = loaded;
+    applyTheme();
+    ensurePlanSlots();
+    if (!state.onboarded) {
+      draftProfile = JSON.parse(JSON.stringify(state.profile));
+      draftTrack = state.track;
+      draftNutritionMode = state.nutritionMode;
+      obStep = 0;
+      document.getElementById('onboarding').classList.remove('hidden');
+      document.getElementById('app-shell').classList.add('hidden');
+      renderOnboarding();
+    } else {
+      document.getElementById('onboarding').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      renderApp();
+    }
+    registerServiceWorker();
+    startAlarmWatcher();
+  }
+
+  // Exposed clean global handlers for inline DOM events (no raw IIFE vars leaked)
+  window.saveAndRender = saveAndRender;
+  window.getAppState = () => state;
+  window.setDraftTrack = (t) => { draftTrack = t; renderOnboarding(); };
+  window.setDraftNutritionMode = (m) => { draftNutritionMode = m; renderOnboarding(); };
+  window.setDraftField = (k, v, rerender = false) => {
+    draftProfile[k] = v;
+    if (rerender) renderOnboarding();
+  };
+  window.setProfileField = (k, v) => { state.profile[k] = v; saveAndRender(); };
+  window.setSettingField = (k, v) => { state.settings[k] = v; saveAndRender(); };
+  window.applyAdaptiveTdee = (val) => {
+    state.settings.adaptiveTdeeOverride = val;
+    saveAndRender();
+    toast(val === null ? '초기 추정 모드로 복귀했어요.' : `실측 TDEE ${val.toLocaleString()} kcal을 목표 계산에 적용했어요.`);
+  };
+  window.selectSwapMeal = (slot, mealId) => {
+    const m = MEAL_MAP[mealId];
+    if (!m) return;
+    state.plan.slots[slot] = mealId;
+    closeModal();
+    saveAndRender();
+    toast(`${m.name}(으)로 교체했어요.`);
+  };
+  window.setShopChecked = (key, checked) => { state.shoppingChecked[key] = !!checked; saveAndRender(); };
+  window.delShopCustom = (idx) => { state.shoppingCustom.splice(idx, 1); saveAndRender(); };
+  window.resetShopChecked = () => { state.shoppingChecked = {}; saveAndRender(); };
+  window.snoozeSupp = (id) => {
+    snoozedUntil[id] = Date.now() + 600000;
+    closeModal();
+    toast('10분 뒤에 다시 알려드릴게요.');
+  };
+  window.regeneratePlan = regeneratePlan;
+  window.playChime = playChime;
+  window.toast = toast;
+  window.exportSupplementICS = exportSupplementICS;
+  init();
+})();
+</script>
+</body>
+</html>
