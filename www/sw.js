@@ -1,8 +1,7 @@
 /* 한끼핏 Pro Service Worker (Web/iOS PWA 전용) */
-const CACHE_NAME = 'hankkifit-pro-v7-cache-7';
+const CACHE_NAME = 'hankkifit-pro-v7-cache-8';
 const CORE_ASSETS = [
-  './',
-  './index.html',
+  './', // 앱 화면. './index.html'은 Cloudflare가 './'로 넘겨서(308) 오프라인에서 열리지 않으므로 쓰지 않음
   './manifest.webmanifest',
   './fonts/alata.woff2',
   './fonts/instrument-sans.woff2',
@@ -43,13 +42,13 @@ self.addEventListener('fetch', (event) => {
       fetch(req)
         .then((res) => {
           // 오류 페이지가 오프라인용 앱 화면을 덮어쓰지 않도록 정상 응답만 저장
-          if (res.ok) {
+          if (res.ok && !res.redirected && url.href.split(/[?#]/)[0] === self.registration.scope) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put('./', copy));
           }
           return res;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match('./'))
     );
     return;
   }
