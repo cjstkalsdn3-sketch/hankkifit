@@ -1,5 +1,5 @@
 /* 한끼핏 Pro Service Worker (Web/iOS PWA 전용) */
-const CACHE_NAME = 'hankkifit-pro-v7-cache-4';
+const CACHE_NAME = 'hankkifit-pro-v7-cache-5';
 const CORE_ASSETS = [
   './',
   './index.html',
