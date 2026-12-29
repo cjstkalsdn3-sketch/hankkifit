@@ -1,12 +1,9 @@
 name: Deploy PWA (GitHub Pages)
 
+# 웹 배포는 Cloudflare Pages(https://hankkifit.pages.dev)가 main 푸시마다 자동으로 함.
+# GitHub Pages는 예비용이라 수동 실행만 남김 (비공개 저장소·무료 계정에서는 동작하지 않음)
 on:
   workflow_dispatch:
-  push:
-    branches: [ main, master ]
-    paths:
-      - 'www/**'
-      - '.github/workflows/deploy-pwa.yml'
 
 permissions:
   contents: read

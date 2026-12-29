@@ -11,7 +11,7 @@
 - `package.json`, `capacitor.config.json` — Capacitor Android 래퍼 설정
 - `android/` — Capacitor Android 프로젝트 (앱 이름·아이콘 적용 완료, `node_modules` 설치 후 빌드)
 - `.github/workflows/build-apk.yml` — 클라우드 자동 Android Debug APK 빌드 워크플로
-- `.github/workflows/deploy-pwa.yml` — `www/`만 GitHub Pages에 배포하는 워크플로
+- `.github/workflows/deploy-pwa.yml` — GitHub Pages 예비 배포 (수동 실행 전용)
 - `AGENT_PROMPT.md` — GitHub 연동 코딩 에이전트에 그대로 복사·붙여넣기 할 빌드·검증 지시서
 
 ## 주의사항 (모바일/태블릿 GitHub 웹 업로드 시)
@@ -23,7 +23,7 @@
 
 ## GitHub에서 실행하기
 1. `main` 브랜치에 올리면 APK 빌드가 자동 실행됩니다. 결과는 Actions 실행 화면의 `hankkifit-alpha-debug-apk`에서 받습니다.
-2. 웹 배포는 Settings → Pages → Source를 **GitHub Actions**로 한 번 바꾼 뒤 `Deploy PWA`를 실행합니다.
+2. 웹 앱은 Cloudflare Pages가 `main` 푸시마다 자동 배포합니다: https://hankkifit.pages.dev (Build command 없음, Output directory `www`)
 
 ## 알아둘 점
 - Debug APK는 빌드한 컴퓨터마다 서명이 달라, 다른 곳에서 빌드한 APK는 덮어쓰기 설치가 안 될 수 있습니다. 삭제 후 재설치하면 기록이 지워지므로 먼저 JSON 백업을 내보내세요.
