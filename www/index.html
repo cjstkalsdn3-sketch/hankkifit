@@ -554,25 +554,25 @@
   // microTuple order: vitD, vitB12, vitC, folate, iron, calcium, magnesium, zinc, potassium, omega3, fiber
   const RAW_MEALS = [
     // Breakfast (12)
-    ['b1','그릭요거트 베리 볼','아침','균형',340,38,24,10,4500,['유제품','견과류'],'teal',[1.2,0.9,32,48,1.2,240,54,1.6,410,0.4,6.5],['그릭요거트 150g','블루베리 70g','아몬드 15g','귀리 25g']],
+    ['b1','그릭요거트 베리 볼','아침','균형',340,38,24,10,4500,['유제품','견과류','글루텐'],'teal',[1.2,0.9,32,48,1.2,240,54,1.6,410,0.4,6.5],['그릭요거트 150g','블루베리 70g','아몬드 15g','귀리 25g']],
     ['b2','달걀 2개 + 현미밥 김국','아침','균형',410,48,22,14,3200,['계란','대두','글루텐'],'teal',[2.6,1.3,8,65,2.4,95,48,1.9,380,0.2,4.2],['달걀 2개','현미밥 150g','재래김 1봉','국간장 1작은술']],
     ['b3','두부 스크램블 통밀토스트','아침','지중해',390,34,26,16,3800,['대두','글루텐'],'indigo',[0.2,0.2,18,72,3.1,210,76,2.1,520,0.5,6.8],['두부 150g','통밀식빵 2장','시금치 50g','방울토마토 6개']],
-    ['b4','오트밀 프로틴 바나나 죽','아침','저탄고단',380,44,32,7,3000,['유제품'],'teal',[1.0,0.8,10,36,1.8,180,68,1.7,490,0.2,6.0],['오트밀 50g','단백질 파우더 1스쿱','바나나 1/2개','저지방 우유 150ml']],
+    ['b4','오트밀 프로틴 바나나 죽','아침','저탄고단',380,44,32,7,3000,['유제품','글루텐'],'teal',[1.0,0.8,10,36,1.8,180,68,1.7,490,0.2,6.0],['오트밀 50g','단백질 파우더 1스쿱','바나나 1/2개','저지방 우유 150ml']],
     ['b5','편의점 훈제란·두유·바나나','아침','간편',330,36,20,11,3900,['계란','대두'],'amber',[2.2,1.1,9,45,2.0,150,55,1.5,580,0.2,4.0],['훈제란 2개','무가당 두유 1팩','바나나 1개']],
     ['b6','아보카도 연어 호밀 오픈샌드','아침','지중해',430,28,24,25,6800,['생선','글루텐'],'indigo',[8.5,3.2,16,80,1.9,60,62,1.4,610,1.9,7.5],['훈제연어 70g','아보카도 1/2개','호밀빵 1장','레몬즙 1작은술']],
-    ['b7','닭가슴살 김치볶음 오트 죽','아침','저탄고단',360,35,34,9,3600,['생선','갑각류'],'teal',[0.1,0.5,14,42,1.7,52,48,1.8,440,0.1,5.2],['닭가슴살 100g','귀리 40g','배추김치 50g','참기름 1작은술']],
+    ['b7','닭가슴살 김치볶음 오트 죽','아침','저탄고단',360,35,34,9,3600,['생선','갑각류','글루텐'],'teal',[0.1,0.5,14,42,1.7,52,48,1.8,440,0.1,5.2],['닭가슴살 100g','귀리 40g','배추김치 50g','참기름 1작은술']],
     ['b8','코티지치즈 사과 시나몬 컵','아침','저탄고단',310,32,26,8,4400,['유제품'],'amber',[0.8,0.7,12,24,0.8,195,38,1.4,340,0.1,4.6],['코티지치즈 150g','사과 1개','시나몬 가루 약간']],
     ['b9','고구마·그릭요거트·삶은계란','아침','균형',390,42,23,13,4100,['유제품','계란'],'teal',[2.0,1.1,26,56,1.8,180,58,1.7,620,0.2,5.5],['군고구마 150g','그릭요거트 100g','삶은계란 1개']],
-    ['b10','콩나물 북어국 & 잡곡밥 소','아침','균형',370,44,28,8,4200,['생선','대두'],'indigo',[1.8,1.9,10,60,2.2,110,64,1.9,490,0.4,4.8],['황태채 35g','콩나물 100g','잡곡밥 130g','대파 약간']],
+    ['b10','콩나물 북어국 & 잡곡밥 소','아침','균형',370,44,28,8,4200,['생선','대두','글루텐'],'indigo',[1.8,1.9,10,60,2.2,110,64,1.9,490,0.4,4.8],['황태채 35g','콩나물 100g','잡곡밥 130g','대파 약간']],
     ['b11','편의점 닭가슴살 주먹밥 + 요구르트','아침','간편',365,45,25,9,3900,['유제품','대두','글루텐','계란'],'amber',[0.9,0.7,4,28,1.2,140,34,1.3,290,0.1,2.6],['닭가슴살 삼각김밥 1개','플레인 마시는 요거트 1개','방울토마토 1컵']],
-    ['b12','참치 깻잎 계란말이 & 보리밥','아침','저탄고단',420,34,34,16,4500,['생선','계란','대두'],'teal',[4.2,2.4,15,62,2.5,140,62,2.2,480,0.9,4.5],['라이트 참치 100g','계란 2개','깻잎 5장','보리밥 120g']],
+    ['b12','참치 깻잎 계란말이 & 보리밥','아침','저탄고단',420,34,34,16,4500,['생선','계란','대두','글루텐'],'teal',[4.2,2.4,15,62,2.5,140,62,2.2,480,0.9,4.5],['라이트 참치 100g','계란 2개','깻잎 5장','보리밥 120g']],
 
     // Lunch (12)
     ['l1','닭가슴살 현미 비빔밥','점심','균형',560,64,42,14,5500,['대두','계란','글루텐'],'teal',[1.5,0.9,28,96,3.1,115,92,2.8,760,0.3,8.5],['닭가슴살 130g','현미밥 180g','시금치 50g','콩나물 50g','당근 50g','계란 1개']],
     ['l2','연어 포케 현미 샐러드 볼','점심','지중해',590,54,36,24,9500,['생선','대두'],'indigo',[11.0,3.8,34,110,2.8,110,98,2.6,880,2.2,8.8],['생연어 120g','현미밥 140g','에다마메 50g','아보카도 1/3개','오이 30g','적양배추 30g']],
     ['l3','소고기 우둔살 미역국 정식','점심','균형',540,56,42,15,7200,['생선','갑각류'],'teal',[0.4,2.8,18,88,4.6,185,88,5.4,740,0.2,6.4],['소고기 우둔살 130g','건미역 10g','현미밥 180g','배추김치 60g']],
     ['l4','고등어구이 + 시금치 된장 정식','점심','지중해',610,55,38,26,7500,['생선','대두','글루텐'],'indigo',[10.5,4.9,24,105,3.4,195,96,2.8,840,2.6,7.0],['고등어 130g','잡곡밥 180g','시금치 60g','무 60g']],
-    ['l5','두부 김치 돼지안심 제육덮밥','점심','균형',580,58,44,17,6500,['돼지고기','대두','생선','갑각류'],'teal',[0.5,1.2,26,74,2.9,210,94,3.4,790,0.2,7.2],['돼지안심 140g','부침두부 100g','김치 70g','잡곡밥 170g']],
+    ['l5','두부 김치 돼지안심 제육덮밥','점심','균형',580,58,44,17,6500,['돼지고기','대두','생선','갑각류','글루텐'],'teal',[0.5,1.2,26,74,2.9,210,94,3.4,790,0.2,7.2],['돼지안심 140g','부침두부 100g','김치 70g','잡곡밥 170g']],
     ['l6','오징어 숙회 보리비빔밥','점심','저탄고단',520,58,39,12,7800,['갑각류','대두','글루텐'],'indigo',[0.6,3.2,22,82,2.7,95,84,3.1,720,0.8,7.9],['오징어 130g','보리밥 180g','상추 50g','오이 40g','무순 10g','초고추장 1큰술']],
     ['l7','편의점 닭가슴살 샐러드 + 컵반','점심','간편',490,52,37,13,6900,['대두','글루텐'],'amber',[0.3,0.6,32,68,2.1,90,68,2.1,640,0.2,6.2],['닭가슴살 샐러드 1팩','현미밥 150g','발사믹 드레싱 1큰술']],
     ['l8','새우 아보카도 메밀국수 샐러드','점심','지중해',530,56,33,18,8200,['갑각류','글루텐'],'indigo',[1.1,1.9,29,92,2.9,120,104,2.6,760,0.6,8.2],['칵테일새우 120g','메밀면(건면) 80g','아보카도 1/3개','방울토마토 50g','어린잎 30g']],
@@ -584,14 +584,14 @@
     // Dinner (12)
     ['d1','닭가슴살 브로콜리 마늘볶음 & 고구마','저녁','저탄고단',470,46,44,11,5400,[],'teal',[0.1,0.6,68,94,2.2,86,82,2.4,860,0.2,7.6],['닭가슴살 160g','브로콜리 150g','마늘 4쪽','찐고구마 140g']],
     ['d2','대구살 맑은탕 & 현미밥 소','저녁','저탄고단',440,42,40,11,7600,['생선','대두'],'indigo',[2.2,2.1,24,78,2.0,115,84,2.2,820,0.9,5.4],['대구살 160g','무 100g','미나리 40g','청경채 80g','현미밥 130g']],
-    ['d3','돼지목살(살코기) 부추볶음 & 쌈채소','저녁','균형',530,36,41,24,7800,['돼지고기','대두'],'teal',[0.8,1.5,38,88,3.0,120,86,3.8,840,0.2,7.4],['돼지목살(살코기) 150g','부추 80g','상추 80g','깻잎 20g','잡곡밥 120g']],
+    ['d3','돼지목살(살코기) 부추볶음 & 쌈채소','저녁','균형',530,36,41,24,7800,['돼지고기','대두','글루텐'],'teal',[0.8,1.5,38,88,3.0,120,86,3.8,840,0.2,7.4],['돼지목살(살코기) 150g','부추 80g','상추 80g','깻잎 20g','잡곡밥 120g']],
     ['d4','연어 아스파라거스 구이 & 퀴노아','저녁','지중해',545,38,38,26,9800,['생선'],'indigo',[11.8,3.9,28,118,2.8,90,108,2.5,910,2.5,7.2],['생연어 130g','아스파라거스 100g','삶은 퀴노아 120g','레몬 1/4개']],
     ['d5','소고기 부채살 스테이크 샐러드','저녁','저탄고단',520,26,44,26,10500,[],'teal',[0.5,3.2,42,84,4.8,78,76,6.2,790,0.3,6.0],['소고기 부채살 150g','양파 50g','파프리카 50g','어린잎 80g','단호박 100g']],
-    ['d6','두부 버섯 들깨전골 & 잡곡밥','저녁','균형',485,44,30,20,5600,['대두'],'indigo',[0.4,0.3,20,96,3.9,290,112,2.8,790,0.9,8.4],['두부 200g','표고버섯 70g','느타리버섯 70g','들깨가루 2큰술','잡곡밥 130g']],
+    ['d6','두부 버섯 들깨전골 & 잡곡밥','저녁','균형',485,44,30,20,5600,['대두','글루텐'],'indigo',[0.4,0.3,20,96,3.9,290,112,2.8,790,0.9,8.4],['두부 200g','표고버섯 70g','느타리버섯 70g','들깨가루 2큰술','잡곡밥 130g']],
     ['d7','고등어 김치조림(저염) & 현미밥','저녁','균형',535,44,36,23,6800,['생선','대두','갑각류'],'indigo',[9.8,4.5,24,88,3.1,180,88,2.6,790,2.3,6.4],['고등어 120g','묵은지 70g','무 80g','현미밥 140g']],
     ['d8','편의점 훈제닭가슴살·양배추샐러드·고구마','저녁','간편',435,46,38,9,6200,['대두','글루텐'],'amber',[0.1,0.5,48,66,1.8,92,62,2.0,690,0.1,6.5],['훈제 닭가슴살 130g','양배추 믹스샐러드 1팩','고구마 140g']],
     ['d9','닭안심 월남쌈 & 땅콩소스 소','저녁','균형',480,52,38,12,7200,['견과류','대두','글루텐'],'teal',[0.1,0.5,58,86,2.3,78,74,2.2,760,0.2,6.8],['닭안심 140g','라이스페이퍼 5장','파프리카 60g','오이 50g','당근 50g','깻잎 20g']],
-    ['d10','해물 순두부 계란찜 & 보리밥','저녁','저탄고단',430,36,36,15,6100,['갑각류','계란','대두'],'indigo',[2.6,3.1,14,74,3.1,210,78,2.7,620,0.6,4.8],['순두부 150g','계란 2개','새우 70g','보리밥 120g']],
+    ['d10','해물 순두부 계란찜 & 보리밥','저녁','저탄고단',430,36,36,15,6100,['갑각류','계란','대두','글루텐'],'indigo',[2.6,3.1,14,74,3.1,210,78,2.7,620,0.6,4.8],['순두부 150g','계란 2개','새우 70g','보리밥 120g']],
     ['d11','편의점 계란 샐러드 샌드 + 프로틴음료','저녁','간편',455,34,36,18,6500,['계란','유제품','글루텐'],'amber',[2.1,1.5,14,48,2.1,210,58,1.9,410,0.2,3.4],['에그 샐러드 샌드위치 1개','단백질 음료(20g) 1팩']],
     ['d12','병아리콩 토마토 스튜 & 닭가슴살','저녁','지중해',510,50,40,15,6400,[],'indigo',[0.2,0.5,46,128,3.8,118,96,2.9,930,0.3,10.2],['닭가슴살 130g','삶은 병아리콩 100g','홀토마토 150g','시금치 60g','양파 1/4개']],
 
@@ -613,7 +613,7 @@
     ['b13','소고기 채소 현미죽','아침','균형',470,54,31,14,4800,['계란','대두','글루텐'],'teal',[1,1.5,7,59,3.9,89,132,5.8,783,0.1,5.2],['소고기 우둔살 80g','현미밥 150g','당근 30g','애호박 40g','양파 20g','계란 1개']],
     ['b14','토마토 에그인헬 & 통밀빵','아침','지중해',400,35,21,21,4600,['계란','글루텐'],'indigo',[2,0.9,67,104,4.5,211,74,2.5,840,0.3,8.5],['계란 2개','홀토마토 200g','양파 50g','파프리카 50g','통밀빵 1장']],
     ['b15','병아리콩 통밀토스트 & 삶은계란','아침','지중해',475,63,25,15,3900,['계란','글루텐'],'indigo',[1,0.4,15,240,5.8,204,121,3.6,785,0.2,12.9],['삶은 병아리콩 100g','통밀식빵 2장','오이 40g','방울토마토 5개','삶은계란 1개']],
-    ['b16','두유 오트 블루베리 컵','아침','지중해',440,55,20,18,3800,['견과류','대두'],'indigo',[0,0,8,70,4.8,149,237,2.7,550,2.9,11.9],['귀리 50g','무가당 두유 1팩','블루베리 80g','호두 10g','치아씨드 1큰술']],
+    ['b16','두유 오트 블루베리 컵','아침','지중해',440,55,20,18,3800,['견과류','대두','글루텐'],'indigo',[0,0,8,70,4.8,149,237,2.7,550,2.9,11.9],['귀리 50g','무가당 두유 1팩','블루베리 80g','호두 10g','치아씨드 1큰술']],
     ['b17','닭가슴살 버섯 오믈렛 & 통밀토스트','아침','저탄고단',385,19,38,18,4300,['계란','글루텐'],'teal',[2.1,1.1,6,123,4,148,90,2.9,852,0.2,3.4],['계란 2개','닭가슴살 80g','양송이버섯 60g','시금치 30g','통밀식빵 1장']],
     ['b18','편의점 그릭요거트·훈제란·견과·바나나','아침','간편',380,35,20,20,5600,['유제품','계란','견과류'],'amber',[1,1.2,10,60,1.9,146,91,2.1,740,0.1,4.7],['무가당 그릭요거트 1개','훈제란 1개','하루견과 1봉','바나나 1개']],
     ['b19','그래놀라 우유 볼 & 훈제란','아침','간편',445,35,25,22,3900,['유제품','계란','견과류','글루텐'],'amber',[1.9,1.8,1,93,3.5,345,110,4,684,0.4,4],['저당 그래놀라 45g','저지방 우유 200ml','훈제란 2개']],
@@ -678,7 +678,7 @@
     d4: [18, ['올리브오일 1작은술', '소금 약간', '후추 약간'], ['연어는 물기를 닦고 소금·후추로 밑간해요. 아스파라거스는 질긴 밑동을 잘라 내요.', '연어와 아스파라거스에 오일을 바르고 180도 에어프라이어에 넣어요.', '아스파라거스는 7분 뒤 먼저 꺼내고, 연어는 살이 쉽게 갈라질 때까지 10~12분 구워요.', '퀴노아를 담고 연어와 아스파라거스를 올려 레몬즙을 뿌려요.'], '마른 퀴노아는 씻어서 두 배의 물에 15분 삶고 5분 뜸 들이세요.'],
     d5: [20, ['올리브오일 1작은술', '발사믹 식초 1큰술', '소금 약간', '후추 약간'], ['고기는 굽기 20분 전에 꺼내 물기를 닦고 소금·후추를 뿌려요.', '단호박은 전자레인지에 4~5분 쪄서 한입 크기로 썰어요.', '팬을 아주 뜨겁게 달궈 오일을 두르고 고기를 앞뒤로 2~3분씩 구운 뒤, 꺼내서 5분 쉬게 해요.', '같은 팬에 양파와 파프리카를 2분 볶아요.', '어린잎 위에 채소와 단호박, 썬 고기를 올리고 발사믹 식초를 뿌려요.'], '구운 뒤 5분 쉬게 해야 썰 때 육즙이 빠지지 않아요. 결 반대 방향으로 써세요.'],
     d6: [20, ['다진 마늘 1작은술', '소금 1/3작은술', '대파 약간', '물 500ml'], ['두부는 도톰하게 썰고, 표고는 저미고, 느타리는 손으로 찢어요.', '냄비에 물을 끓여 버섯과 마늘을 넣고 5분 끓여요.', '두부를 넣고 5분 더 끓여요.', '들깨가루를 풀어 2분 끓인 뒤 소금으로 간하고 대파를 올려요.'], '들깨가루는 마지막에 넣어야 고소한 향이 살아요.'],
-    d7: [30, ['고춧가루 1큰술', '다진 마늘 1작은술', '들기름 1작은술', '물 250ml'], ['무는 1cm 두께로 썰고, 묵은지는 양념을 가볍게 헹궈 길게 찢어요.', '냄비 바닥에 무를 깔고 묵은지와 고등어를 올려요.', '고춧가루, 마늘, 들기름을 물에 풀어 붓고 센불에서 끓여요.', '끓으면 중약불로 줄여 뚜껑을 덮고 20분 졸여요. 중간에 국물을 끼얹어 줘요.'], '묵은지 간으로 충분해요. 간장이나 소금은 맛을 본 다음에 넣으세요.'],
+    d7: [30, ['고춧가루 1큰술', '다진 마늘 1작은술', '들기름 1작은술', '물 250ml'], ['무는 1cm 두께로 썰고, 묵은지는 양념을 가볍게 헹궈 길게 찢어요.', '냄비 바닥에 무를 깔고 묵은지와 고등어를 올려요.', '고춧가루, 마늘, 들기름을 물에 풀어 붓고 센불에서 끓여요.', '끓으면 중약불로 줄여 뚜껑을 덮고 20분 졸여요. 중간에 국물을 끼얹어 줘요.'], '묵은지 간으로 충분해요. 소금은 맛을 본 다음에 넣으세요.'],
     d8: [2, [], ['고구마는 전자레인지에 1분 데워요. 생고구마라면 물을 조금 넣고 5~7분 쪄요.', '양배추 샐러드를 접시에 담고 닭가슴살을 썰어 올려요.'], '드레싱은 절반만 쓰거나 레몬즙으로 바꾸면 더 가벼워요.'],
     d9: [20, ['땅콩버터 1큰술', '레몬즙 1큰술', '간장 1작은술', '따뜻한 물 1큰술'], ['닭안심은 힘줄을 떼고 끓는 물에 8~10분 삶아 속까지 익힌 뒤 찢어요.', '채소는 길이 6cm로 가늘게 채 썰어요.', '땅콩버터, 레몬즙, 간장, 따뜻한 물을 섞어 소스를 만들어요.', '라이스페이퍼를 따뜻한 물에 잠깐 적셔 깻잎, 채소, 닭고기를 올려 말아요.', '소스에 찍어 먹어요.'], '라이스페이퍼는 덜 불었다 싶을 때 꺼내야 찢어지지 않아요.'],
     d10: [15, ['소금 약간', '쪽파 약간', '참기름 1/2작은술', '물 50ml'], ['새우는 해동해 물기를 빼고 굵게 썰어요.', '계란을 풀어 물과 소금을 섞고 순두부를 크게 떠 넣어요.', '뚝배기나 내열 그릇에 담아 새우를 올리고, 찜기에서 중약불로 10~12분 쪄요.', '가운데까지 익고 새우가 분홍빛이 되면 쪽파와 참기름을 올려 보리밥과 먹어요.'], '전자레인지로 할 때는 랩을 살짝 덮고 2분씩 나눠 돌리며 익은 정도를 보세요.'],
@@ -1047,7 +1047,9 @@
   /* =====================================================================
    * 4. MEAL PLANNER, MICRONUTRIENTS & ASYMMETRIC RISK ANALYSIS
    * ===================================================================== */
-  function getActiveSlots() {
+  // patternSlots: 하루 식사 구성 전체, getActiveSlots: 그중 메뉴가 정해진 끼니 (제외 식품 때문에 비워 둔 끼니는 빠짐)
+  const getActiveSlots = () => patternSlots().filter(sl => MEAL_MAP[state.plan.slots[sl]]);
+  function patternSlots() {
     if (state.profile.mealPattern === '2') return ['점심', '저녁'];
     if (state.profile.mealPattern === '3') return ['아침', '점심', '저녁'];
     return ['아침', '점심', '저녁', '간식'];
@@ -1077,11 +1079,21 @@
     return { x, off: sum(meals.map((m, i) => m.kcal * x[i])) / all - 1 };
   }
   const offStyle = meals => meals.filter(m => m.style !== state.profile.dietStyle).length;
-  const mealPool = sl => { const all = MEALS.filter(m => m.slot === sl), safe = all.filter(isMealSafe); return safe.length ? safe : all; };
+  // 제외한 식품이 들어간 메뉴는 후보가 하나도 없더라도 절대 넣지 않음. 후보가 없는 끼니는 비워 두고 화면에서 안내
+  const mealPool = sl => MEALS.filter(m => m.slot === sl && isMealSafe(m));
+  const emptySlots = () => patternSlots().filter(sl => !MEAL_MAP[state.plan.slots[sl]]);
+  // 비워 둔 끼니가 차지할 몫. 남은 끼니를 억지로 늘려 메우지 않게 목표에서 빼 두고, 직접 먹은 음식을 기록하면 그만큼 줄어듦
+  function emptyShare(meta) {
+    const target = slotTargets(), ratio = emptySlots().reduce((a, sl) => a + target(sl), 0) / meta.targetKcal;
+    const own = k => (state.customMealsToday || []).reduce((a, c) => a + (+c[k] || 0), 0);
+    return { kcal: Math.max(0, ratio * meta.targetKcal - own('kcal')), p: Math.max(0, ratio * meta.targetP - own('p')) };
+  }
 
   function ensurePlanSlots() {
-    const slots = getActiveSlots(), target = slotTargets();
-    const need = slots.filter(sl => { const m = MEAL_MAP[state.plan.slots[sl]]; return !m || m.slot !== sl || (!isMealSafe(m) && !state.mealChecks[sl]); });
+    const target = slotTargets();
+    const bad = patternSlots().filter(sl => { const m = MEAL_MAP[state.plan.slots[sl]]; return !m || m.slot !== sl || (!isMealSafe(m) && !state.mealChecks[sl]); });
+    const need = bad.filter(sl => mealPool(sl).length);
+    bad.filter(sl => !need.includes(sl)).forEach(sl => { delete state.plan.slots[sl]; ['mealChecks', 'portions', 'lockedMeals'].forEach(k => { delete state[k][sl]; }); });
     if (need.length) {
       // 고른 식단 스타일을 우선하되, 완제품만으로 열량이 크게 모자라면 다른 스타일을 섞음
       const targets = need.map(target);
@@ -1102,6 +1114,7 @@
       })(0, []);
       need.forEach((sl, i) => { state.plan.slots[sl] = best.pick[i].id; delete state.portions[sl]; });
     }
+    const slots = getActiveSlots();
     // 예전 버전에서 저장된 '완제품 0.8개' 같은 분량을 1개로 되돌림 (이미 기록한 끼니는 그대로)
     slots.forEach(sl => { if (!state.mealChecks[sl] && MEAL_MAP[state.plan.slots[sl]].whole && state.portions[sl] % 1) delete state.portions[sl]; });
     const open = slots.filter(sl => !state.portions[sl]);
@@ -1110,7 +1123,7 @@
 
   function regeneratePlan(preserveLocks = true) {
     const target = slotTargets(), any = a => a[Math.floor(Math.random() * a.length)];
-    const slots = getActiveSlots().filter(sl => !(preserveLocks && (state.lockedMeals[sl] || state.mealChecks[sl]))); // 이미 기록한 끼니는 유지
+    const slots = getActiveSlots().filter(sl => !(preserveLocks && (state.lockedMeals[sl] || state.mealChecks[sl])) && mealPool(sl).length); // 이미 기록한 끼니는 유지
     if (slots.length) {
       const targets = slots.map(target);
       const pools = slots.map(sl => {
@@ -1164,6 +1177,9 @@
   }
 
   function analyzeRisks(meta, tot) {
+    // 제외 식품 때문에 비워 둔 끼니는 '너무 적게 먹었다'로 보지 않고, 직접 챙겨 먹는 몫으로 셈
+    const miss = emptyShare(meta);
+    tot = { ...tot, kcal: Math.round(tot.kcal + miss.kcal), p: Math.round(tot.p + miss.p) };
     const diff = tot.kcal - meta.targetKcal, later = tot.open > 0; // later: 아직 남은 끼니가 있음
     const pct = meta.targetKcal > 0 ? Math.round((tot.kcal / meta.targetKcal) * 100) : 0;
     const lowMicros = tot.microSummary.filter(m => m.totalPct < 70).sort((a, b) => a.totalPct - b.totalPct);
@@ -1232,7 +1248,7 @@
         return acc;
       }, 0) + state.customMealsToday.reduce((a, x) => a + (+x.kcal || 0), 0);
 
-      const remainingTarget = Math.max(200, meta.targetKcal - eatenSoFar);
+      const remainingTarget = Math.max(200, meta.targetKcal - emptyShare(meta).kcal - eatenSoFar);
       if (reactMode === 'scale') {
         const sumOf = a => a.reduce((t, sl) => t + MEAL_MAP[state.plan.slots[sl]].kcal * (state.portions[sl] || 1), 0);
         const flex = unchecked.filter(sl => !MEAL_MAP[state.plan.slots[sl]].whole), whole = unchecked.filter(sl => !flex.includes(sl));
@@ -1864,7 +1880,7 @@
       state.activeTab = 'dashboard';
       state.portions = {};
       // 처음 설정이거나 식단이 조건과 안 맞으면 스타일에 맞게 새로 고름 (기록한 끼니·고정한 끼니는 유지)
-      getActiveSlots().forEach(sl => { const m = MEAL_MAP[state.plan.slots[sl]]; if (!state.mealChecks[sl] && !state.lockedMeals[sl] && (!m || m.style !== state.profile.dietStyle)) delete state.plan.slots[sl]; });
+      patternSlots().forEach(sl => { const m = MEAL_MAP[state.plan.slots[sl]]; if (!state.mealChecks[sl] && !state.lockedMeals[sl] && (!m || m.style !== state.profile.dietStyle)) delete state.plan.slots[sl]; });
       ensurePlanSlots();
       StorageAdapter.saveState(state);
       const ob = document.getElementById('onboarding');
@@ -1873,7 +1889,7 @@
       renderApp(true);
       window.scrollTo(0, 0);
       setTimeout(() => ob.classList.add('hidden'), 320);
-      toast('오늘 식단이 준비됐어요.');
+      toast(emptySlots().length ? `오늘 식단이 준비됐어요. ${emptySlots().join('·')}은 맞는 메뉴가 없어 비워 뒀어요.` : '오늘 식단이 준비됐어요.');
     }, 1220);
   };
 
@@ -1959,12 +1975,13 @@
   /* ---------- 알림 만들기 (홈·영양 화면 공용) ---------- */
   function buildAlerts(meta, tot, risk, detail) {
     const out = [];
-    const later = tot.open > 0;
+    const later = tot.open > 0, none = emptySlots(), miss = emptyShare(meta), planP = tot.p + miss.p;
+    if (none.length && miss.kcal) out.push({ tone: 'warn', tag: '직접 챙기기', title: `${none.join('·')}은 직접 챙겨 주세요`, body: `제외한 식품이 안 들어간 메뉴가 없어서 비워 뒀어요. 먹은 음식을 기록하면 오늘 합계에 더해져요.`, act: ['기록하기', "switchTab('meals')"] });
     if (risk.status === 'over') out.push({ tone: 'err', tag: '초과', title: risk.headline, body: risk.sub, act: later ? ['식단 조절', "switchTab('meals')"] : null });
     if (risk.status === 'under') out.push({ tone: 'warn', tag: '부족', title: risk.headline, body: risk.sub, why: risk.warnings, act: later ? ['식단 조절', "switchTab('meals')"] : null });
     if (state.track === 'pro' && (meta.alpertExceeded || meta.eaRisk)) out.push({ tone: 'err', tag: '안전 기준', title: '감량 속도가 안전 기준을 넘었어요', body: meta.eaRisk ? `에너지 가용성 ${meta.ea} kcal/kg으로 권고 하한 ${meta.eaThreshold}보다 낮아요. 주간 목표를 낮춰 보세요.` : `하루 적자 ${fmt(meta.actualDeficit)} kcal가 지방 동원 참고치 ${fmt(meta.alpertCap)} kcal보다 커요.`, act: ['목표 조정', "switchTab('adaptive')"] });
-    const gap = Math.round(meta.targetP - tot.p);
-    if (tot.p < meta.targetP * 0.9) out.push({ tone: 'warn', tag: '부족', title: `단백질이 ${gap}g 부족해요`, body: later ? '남은 끼니를 다시 맞추면 채울 수 있어요.' : '내일은 단백질이 많은 메뉴로 시작해 보세요.', act: later ? ['맞추기', "switchTab('meals')"] : null });
+    const gap = Math.round(meta.targetP - planP);
+    if (planP < meta.targetP * 0.9) out.push({ tone: 'warn', tag: '부족', title: `단백질이 ${gap}g 부족해요`, body: later ? '남은 끼니를 다시 맞추면 채울 수 있어요.' : '내일은 단백질이 많은 메뉴로 시작해 보세요.', act: later ? ['맞추기', "switchTab('meals')"] : null });
     const low = risk.lowMicros;
     if (!detail && low.length > 1) out.push({ tone: 'warn', tag: '부족', title: '비타민·미네랄이 비어 있어요', body: `${low.slice(0, 3).map(m => m.label).join(', ')}${low.length > 3 ? ` 외 ${low.length - 3}가지` : ''}`, act: ['자세히', "switchTab('micro')"] });
     else low.slice(0, detail ? 3 : 1).forEach(m => {
@@ -1987,6 +2004,10 @@
 
   /* ---------- 끼니 공용 ---------- */
   const mealAt = sl => MEAL_MAP[state.plan.slots[sl]];
+  // 제외한 식품을 빼면 남는 메뉴가 없는 끼니 안내
+  const emptyCard = (sl, small) => `<article class="card ${small ? 'mcard' : 'p16'} stack g12" data-empty="${sl}"${small ? '' : ` style="order:${patternSlots().indexOf(sl)}"`}>
+      <div class="row top-al g12"><div class="disc warn">${ico('warning')}</div><div class="grow stack g4"><span class="l-sm dim">${sl}</span><h3 class="t-md">추천할 메뉴가 없어요</h3>${small ? '' : `<p class="b-sm">제외한 식품(${state.profile.allergies.join(', ')})이 들어가지 않은 ${sl} 메뉴가 아직 없어서 비워 뒀어요. 드실 수 있는 음식으로 직접 챙기고, 위의 '먹은 음식 직접 추가'에 기록해 주세요.</p>`}</div></div>
+      <button class="btn ${small ? '' : 'full'}" style="margin-top:auto" onclick="${small ? "switchTab('meals')" : 'reopenOnboarding();obNext(2)'}">${small ? '자세히' : '제외 식품 바꾸기'}</button></article>`;
   const nextSlot = () => getActiveSlots().find(sl => !state.mealChecks[sl]);
   function slotBadge(sl) {
     const k = state.mealChecks[sl];
@@ -2085,7 +2106,7 @@
 
       <section class="stack g12">
         <div class="between"><h2 class="t-lg">오늘의 식사</h2><button class="btn plain" onclick="switchTab('meals')">전체 보기${ico('chevron_right', 'sm')}</button></div>
-        <div class="scroller">${getActiveSlots().map(sl => { const m = mealAt(sl), x = state.portions[sl] || 1; return `<button class="card mcard ${state.mealChecks[sl] === 'skip' ? 'gone' : ''}" onclick="openMealSheet('${sl}')"><div class="pic">${Art(m.id, m.slot)}</div><div class="stack g4"><div class="between g4"><span class="l-sm dim">${sl}</span>${slotBadge(sl)}</div><h3 class="t-md">${esc(m.name)}</h3></div><div class="between rule" style="padding-top:8px;margin-top:auto"><span class="mono dim">${fmt(m.kcal * x)} kcal</span><span class="l-sm num">단백질 ${Math.round(m.p * x)}g</span></div></button>`; }).join('')}</div>
+        <div class="scroller">${patternSlots().map(sl => { if (!mealAt(sl)) return emptyCard(sl, true); const m = mealAt(sl), x = state.portions[sl] || 1; return `<button class="card mcard ${state.mealChecks[sl] === 'skip' ? 'gone' : ''}" onclick="openMealSheet('${sl}')"><div class="pic">${Art(m.id, m.slot)}</div><div class="stack g4"><div class="between g4"><span class="l-sm dim">${sl}</span>${slotBadge(sl)}</div><h3 class="t-md">${esc(m.name)}</h3></div><div class="between rule" style="padding-top:8px;margin-top:auto"><span class="mono dim">${fmt(m.kcal * x)} kcal</span><span class="l-sm num">단백질 ${Math.round(m.p * x)}g</span></div></button>`; }).join('')}</div>
       </section>
 
       <div class="split">
@@ -2113,22 +2134,23 @@
   function viewMeals(meta, tot) {
     const isPro = state.track === 'pro', slots = getActiveSlots(), next = nextSlot();
     const free = slots.filter(sl => !state.mealChecks[sl] && !state.lockedMeals[sl]);
-    const gap = Math.round(meta.targetP - tot.p), dk = Math.round(tot.kcal - meta.targetKcal);
-    const ok = tot.p >= meta.targetP * 0.95 && Math.abs(dk) <= 100;
-    const tag = ok ? ['ok', '균형 잡힘'] : (tot.p < meta.targetP * 0.95 ? ['warn', `단백질 -${gap}g`] : [dk > 0 ? 'err' : 'warn', `${dk > 0 ? '+' : ''}${fmt(dk)} kcal`]);
-    const msg = lastBalance || (!free.length ? '남은 끼니가 없어요. 오늘 기록을 모두 마쳤거나 고정해 두었어요.' : ok ? '이대로 드시면 오늘 목표에 잘 맞아요.' : `남은 ${free.length}끼의 ${isPro && state.settings.proReactMode === 'scale' ? '분량' : '메뉴와 분량'}을 바꿔 오늘 목표에 맞춰 드려요.`);
+    const none = emptySlots(), miss = emptyShare(meta), needP = meta.targetP - miss.p; // 비워 둔 끼니 몫은 빼고 판단
+    const gap = Math.round(needP - tot.p), dk = Math.round(tot.kcal + miss.kcal - meta.targetKcal);
+    const ok = tot.p >= needP * 0.95 && Math.abs(dk) <= 100;
+    const tag = ok ? ['ok', '균형 잡힘'] : (tot.p < needP * 0.95 ? ['warn', `단백질 -${gap}g`] : [dk > 0 ? 'err' : 'warn', `${dk > 0 ? '+' : ''}${fmt(dk)} kcal`]);
+    const msg = lastBalance || (!free.length ? '남은 끼니가 없어요. 오늘 기록을 모두 마쳤거나 고정해 두었어요.' : ok ? (none.length ? `비워 둔 ${none.join('·')}만 직접 챙기면 오늘 목표에 맞아요.` : '이대로 드시면 오늘 목표에 잘 맞아요.') : `남은 ${free.length}끼의 ${isPro && state.settings.proReactMode === 'scale' ? '분량' : '메뉴와 분량'}을 바꿔 오늘 목표에 맞춰 드려요.`);
     return `
-      <div class="${isPro ? 'split' : ''}"><section class="card stack g16" id="balance-card">
+      <div class="${isPro || none.length ? 'split' : ''}"><section class="card stack g16" id="balance-card">
         <div class="row top-al g12"><div class="disc">${ico('wand_stars')}</div><div class="grow stack g4"><div class="between"><h2 class="t-md">자동 균형 맞추기</h2><span class="badge ${tag[0]}">${tag[1]}</span></div><p class="b-sm" id="balance-msg">${msg}</p></div></div>
         ${isPro ? `<div class="seg" style="--i:${state.settings.proReactMode === 'swap' ? 1 : 0}"><span></span><button type="button" class="${state.settings.proReactMode === 'scale' ? 'on' : ''}" onclick="setSettingField('proReactMode','scale')">분량만 조절</button><button type="button" class="${state.settings.proReactMode === 'swap' ? 'on' : ''}" onclick="setSettingField('proReactMode','swap')">메뉴도 교체</button></div>` : ''}
         <button class="btn main lg full" id="balance-btn" onclick="rebalanceMeals()" ${free.length ? '' : 'disabled'}>${ico('tune')}남은 끼니 다시 맞추기</button>
       </section>
-      ${isPro ? `<section class="card stack g12"><div><h2 class="t-md">먹은 음식 직접 추가</h2><p class="b-sm">외식이나 간식을 넣으면 기록하지 않은 끼니가 바로 조절돼요.</p></div>
+      ${isPro || none.length ? `<section class="card stack g12"><div><h2 class="t-md">먹은 음식 직접 추가</h2><p class="b-sm">외식이나 간식을 넣으면 기록하지 않은 끼니가 바로 조절돼요.</p></div>
         <div class="field"><label for="cm-name">음식 이름</label><input id="cm-name" class="inp" placeholder="예: 카페라떼" /></div>
         <div class="g2"><div class="field"><label for="cm-kcal">칼로리 (kcal)</label><input id="cm-kcal" class="inp" type="number" inputmode="numeric" placeholder="320" /></div><div class="field"><label for="cm-p">단백질 (g)</label><input id="cm-p" class="inp" type="number" inputmode="numeric" placeholder="12" /></div></div>
         <button class="btn full" onclick="submitCustomMeal()">${ico('add', 'sm')}추가하고 맞추기</button>
         ${state.customMealsToday.length ? `<div class="stack">${state.customMealsToday.map(cm => `<div class="item between"><span class="l-lg grow clip">${esc(cm.name)}</span><span class="mono dim">${fmt(cm.kcal)} kcal</span><button class="ibtn bare" onclick="removeCustomMeal('${esc(cm.id)}')" aria-label="${esc(cm.name)} 삭제">${ico('close', 'sm')}</button></div>`).join('')}</div>` : ''}</section>` : ''}</div>
-      <section class="mcols" aria-label="오늘 식단">${[0, 1].map(col => `<div class="mcol">${slots.map((sl, n) => { if (n % 2 !== col) return ''; const m = mealAt(sl), x = state.portions[sl] || 1, lock = state.lockedMeals[sl]; return `
+      <section class="mcols" aria-label="오늘 식단">${[0, 1].map(col => `<div class="mcol">${patternSlots().map((sl, n) => { if (n % 2 !== col) return ''; if (!mealAt(sl)) return emptyCard(sl); const m = mealAt(sl), x = state.portions[sl] || 1, lock = state.lockedMeals[sl]; return `
         <article class="card p16 stack g12 ${sl === next ? 'next' : ''}" data-slot="${sl}" style="order:${n}">
           <div class="row top-al g12"><button class="pic80" onclick="openMealSheet('${sl}')" aria-label="${esc(m.name)} 자세히">${Art(m.id, m.slot)}</button>
             <button class="linky grow stack g4" onclick="openMealSheet('${sl}')"><span class="between"><span class="l-sm dim row g4">${sl}${lock ? ico('lock', 'sm') : ''}</span>${slotBadge(sl)}</span><span class="t-md">${esc(m.name)}</span><span class="b-sm">${esc(m.ingredients.slice(0, 3).map(shortIng).join(', '))}</span></button></div>
@@ -2294,8 +2316,8 @@
     let k = 0, p = 0;
     slots.filter(sl => !free.includes(sl)).forEach(sl => { const c = state.mealChecks[sl], x = (state.portions[sl] || 1) * (c === 'half' ? .5 : (c === 'skip' ? 0 : 1)); k += mealAt(sl).kcal * x; p += mealAt(sl).p * x; });
     state.customMealsToday.forEach(c => { k += +c.kcal || 0; p += +c.p || 0; });
-    const needK = meta.targetKcal - k, needP = meta.targetP - p;
-    const pools = free.map(sl => mode === 'scale' ? [mealAt(sl)] : MEALS.filter(m => m.slot === sl && (isMealSafe(m) || m.id === state.plan.slots[sl])));
+    const miss = emptyShare(meta), needK = meta.targetKcal - miss.kcal - k, needP = meta.targetP - miss.p - p;
+    const pools = free.map(sl => mode === 'scale' ? [mealAt(sl)] : mealPool(sl));
     let best = null;
     // fk·fp: 완제품이 든 끼니(1개 고정), sk·sp: 분량을 바꿀 수 있는 끼니
     (function walk(i, pick, fk, fp, sk, sp, cost) {
@@ -2321,9 +2343,9 @@
       r.free.forEach((sl, i) => { state.plan.slots[sl] = r.best.pick[i].id; state.portions[sl] = r.best.pick[i].whole ? 1 : r.best.x; });
       const nWhole = r.best.pick.filter(m => m.whole).length, pct = `분량을 ${Math.round(r.best.x * 100)}%로 맞췄어요.`;
       const how = nWhole === r.best.pick.length ? '완제품은 1개 그대로 뒀어요.' : nWhole ? `완제품은 1개 그대로, 나머지는 ${pct}` : pct;
-      const after = getTodayTotals(), dp = after.p - before.p, lack = [meta.targetKcal - after.kcal > meta.targetKcal * .05 && '열량', meta.targetP - after.p > meta.targetP * .1 && '단백질'].filter(Boolean);
+      const after = getTodayTotals(), dp = after.p - before.p, miss = emptyShare(meta), lack = [meta.targetKcal - miss.kcal - after.kcal > meta.targetKcal * .05 && '열량', meta.targetP - miss.p - after.p > meta.targetP * .1 && '단백질'].filter(Boolean);
       lastBalance = r.over ? `이미 목표에 거의 닿아서 ${nWhole === r.best.pick.length ? (swapped.length ? '남은 끼니를 더 가벼운 메뉴로 바꿨어요.' : '남은 끼니는 완제품이라 그대로 뒀어요.') : '남은 끼니를 가볍게 줄였어요.'}`
-        : `${swapped.length ? `${swapped.join('·')} 메뉴를 바꾸고 ` : ''}${how} 하루 ${fmt(after.kcal)} kcal, 단백질 ${after.p}g${dp ? ` (${dp > 0 ? '+' : ''}${dp}g)` : ''}이 돼요.${lack.length ? ` ${lack.join('과 ')}은 남은 끼니만으로 다 채우기 어려워요.` : ''}`;
+        : `${swapped.length ? `${swapped.join('·')} 메뉴를 바꾸고 ` : ''}${how} 하루 ${fmt(after.kcal)} kcal, 단백질 ${after.p}g${dp ? ` (${dp > 0 ? '+' : ''}${dp}g)` : ''}이 돼요.${lack.length ? ` ${lack.join('과 ')}은 남은 끼니만으로 다 채우기 어려워요.` : ''}${miss.kcal ? ` 비워 둔 ${emptySlots().join('·')}은 뺀 값이에요.` : ''}`;
       saveAndRender();
       const b = document.getElementById('balance-btn');
       if (b) b.innerHTML = `${ico('check_circle')}다시 맞췄어요`;
@@ -2348,7 +2370,7 @@
   window.openRecipeModal = id => { const m = MEAL_MAP[id]; if (m) openMealSheet(m.slot); };
 
   window.openSwapModal = function (slot) {
-    const cur = state.plan.slots[slot], list = MEALS.filter(m => m.slot === slot && isMealSafe(m));
+    const cur = state.plan.slots[slot], list = mealPool(slot);
     const like = state.profile.dietStyle, NAMES = { '균형': '균형 한식', '저탄고단': '저탄고단', '지중해': '지중해식', '간편': '간편식·편의점' }, order = [like, ...Object.keys(NAMES).filter(s => s !== like)];
     list.sort((a, b) => (b.id === cur) - (a.id === cur) || order.indexOf(a.style) - order.indexOf(b.style));
     const head = i => { const s = list[i].style; return i && (i === 1 || list[i - 1].style !== s) ? `<h4 class="lab" style="margin:16px 0 0">${NAMES[s]}${s === like ? ' (내 스타일)' : ''}</h4>` : ''; };
@@ -2356,7 +2378,7 @@
   };
   window.selectSwapMeal = (slot, id) => {
     const m = MEAL_MAP[id];
-    if (!m) return;
+    if (!m || !isMealSafe(m)) return;
     if (state.plan.slots[slot] !== id) { state.plan.slots[slot] = id; delete state.portions[slot]; lastBalance = ''; } // 새 메뉴 열량에 맞춰 분량 재계산
     closeModal();
     saveAndRender();
