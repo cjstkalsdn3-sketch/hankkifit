@@ -1,5 +1,5 @@
 /* 한끼핏 Pro Service Worker (Web/iOS PWA 전용) */
-const CACHE_NAME = 'hankkifit-pro-v7-cache-10';
+const CACHE_NAME = 'hankkifit-pro-v7-cache-11';
 const CORE_ASSETS = [
   './', // 앱 화면. './index.html'은 Cloudflare가 './'로 넘겨서(308) 오프라인에서 열리지 않으므로 쓰지 않음
   './manifest.webmanifest',
